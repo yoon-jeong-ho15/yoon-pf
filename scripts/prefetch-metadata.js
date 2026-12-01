@@ -5,8 +5,7 @@ import matter from "gray-matter";
 import {
   BUILD_FETCH_TIMEOUT_MS,
   DEFAULT_CACHE_TTL_MS,
-  isMetadataExpired,
-  resolveMetadataEntry,
+  refreshMetadataCache,
 } from "../src/lib/metadata-extractor.js";
 
 const MD_DIR = path.join(process.cwd(), "md");
@@ -90,47 +89,18 @@ export async function prefetchMetadata({
   // 1. Load existing cache
   const cache = loadExistingCache(cachePath, legacyCachePath, oldCachePath);
 
-  // 2. Resolve missing or expired metadata
-  let updatedCount = 0;
-  let failedCount = 0;
+  // 2. Resolve missing or expired metadata, one link at a time
+  const { updatedCount, failures } = await refreshMetadataCache(allLinks, cache, {
+    sequential: true,
+    timeoutMs,
+    ttlMs,
+    fetchFn,
+    now,
+  });
 
-  for (const url of allLinks) {
-    const cachedData = cache[url];
-    const expired = isMetadataExpired(cachedData, now(), ttlMs);
-
-    if (!cachedData || expired) {
-      if (expired && cachedData) {
-        console.log(`[Prefetch] Cache expired: Refetching metadata for ${url}`);
-      } else {
-        console.log(`[Prefetch] Cache miss: Fetching metadata for ${url}`);
-      }
-
-      const resolution = await resolveMetadataEntry(url, cachedData, {
-        timeoutMs,
-        ttlMs,
-        fetchFn,
-        now,
-      });
-
-      switch (resolution.kind) {
-        case "cached":
-          break;
-        case "refreshed":
-          cache[url] = resolution.metadata;
-          updatedCount++;
-          break;
-        case "stale":
-        case "failed":
-          failedCount++;
-          console.error(
-            `[Prefetch] Failed to fetch metadata for ${url}:`,
-            resolution.failure.error,
-          );
-          break;
-      }
-    }
+  for (const { url, error } of failures) {
+    console.error(`[Prefetch] Failed to fetch metadata for ${url}:`, error);
   }
-
   console.log(`[Prefetch] Completed. ${updatedCount} links updated.`);
 
   // 3. Save new cache
@@ -141,7 +111,12 @@ export async function prefetchMetadata({
   fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2), "utf8");
   console.log(`[Prefetch] Cache successfully saved to ${cachePath}`);
 
-  return { cache, updatedCount, failedCount, totalLinks: allLinks.size };
+  return {
+    cache,
+    updatedCount,
+    failedCount: failures.length,
+    totalLinks: allLinks.size,
+  };
 }
 
 const isDirectExecution = (() => {

@@ -3,14 +3,16 @@ import Path from "path";
 import matter from "gray-matter";
 import type { CategoryTree, NoteMeta } from "@/types";
 import { collectNotes } from "@/lib/tree";
-import { getMDTree } from "@/lib/markdown-tree";
-
-const ROOT_PATH = Path.join(process.cwd(), "md");
+import {
+  CONTENT_ROOT_PATH,
+  getMDTree,
+  isMissingPathError,
+} from "@/lib/markdown-tree";
 
 async function getPostBodyBySlug(
   type: string,
   slug: string[],
-  rootPath = ROOT_PATH,
+  rootPath = CONTENT_ROOT_PATH,
 ): Promise<string | null> {
   const fullPath = Path.join(rootPath, type, ...slug) + ".md";
   const relativePath = Path.relative(rootPath, fullPath);
@@ -28,9 +30,7 @@ async function getPostBodyBySlug(
   try {
     content = await fs.promises.readFile(fullPath, "utf8");
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return null;
-    }
+    if (isMissingPathError(error)) return null;
     throw new Error(`Failed to read Markdown post body: ${fullPath}`, { cause: error });
   }
 

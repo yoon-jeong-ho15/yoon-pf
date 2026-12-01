@@ -211,3 +211,42 @@ export async function resolveMetadataEntry(url, cachedEntry, options = {}) {
     failure: result,
   };
 }
+
+/**
+ * Resolves metadata for every URL against `cache`, writing refreshed entries back into it.
+ * Stale and failed resolutions leave the cache untouched and are reported in `failures`.
+ * `sequential: true` resolves one URL at a time (build prefetch); otherwise all run in parallel.
+ */
+export async function refreshMetadataCache(urls, cache, options = {}) {
+  const { sequential = false, ...resolveOptions } = options;
+
+  const metadataMap = {};
+  const failures = [];
+  let updatedCount = 0;
+
+  const refreshOne = async (url) => {
+    const resolution = await resolveMetadataEntry(url, cache[url], resolveOptions);
+    metadataMap[url] = resolution.metadata;
+
+    switch (resolution.kind) {
+      case "cached":
+        break;
+      case "refreshed":
+        cache[url] = resolution.metadata;
+        updatedCount++;
+        break;
+      case "stale":
+      case "failed":
+        failures.push({ url, error: resolution.failure.error });
+        break;
+    }
+  };
+
+  if (sequential) {
+    for (const url of urls) await refreshOne(url);
+  } else {
+    await Promise.all(Array.from(urls, refreshOne));
+  }
+
+  return { metadataMap, updatedCount, failures };
+}

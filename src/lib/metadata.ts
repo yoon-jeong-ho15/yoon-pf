@@ -6,7 +6,7 @@ import {
   DEFAULT_CACHE_TTL_MS,
   SERVER_FETCH_TIMEOUT_MS,
   fetchUrlMetadata,
-  resolveMetadataEntry,
+  refreshMetadataCache,
 } from "./metadata-extractor.js";
 
 const CACHE_PATH = Path.join(
@@ -49,64 +49,47 @@ async function saveCache(
   }
 }
 
+/**
+ * Tests only touch the disk when they pass an explicit cache path; production never writes.
+ */
+function shouldPersistByDefault(hasCustomCachePath: boolean): boolean {
+  const env = process.env.NODE_ENV;
+  if (env === "production") return false;
+  return hasCustomCachePath || env !== "test";
+}
+
 export async function getLinkMetadataMap(
   links?: string | string[],
   options: GetLinkMetadataMapOptions = {},
 ): Promise<Record<string, LinkMetadata>> {
   if (!links) return {};
   const rawLinks = Array.isArray(links) ? links : [links];
-  const uniqueLinks = Array.from(new Set(rawLinks.filter(Boolean)));
+  const uniqueLinks = new Set(rawLinks.filter(Boolean));
 
   const cache = options.cache ?? inMemoryCache;
-  const cachePath = options.cachePath ?? CACHE_PATH;
-  const timeoutMs = options.timeoutMs ?? SERVER_FETCH_TIMEOUT_MS;
-  const ttlMs = options.ttlMs ?? DEFAULT_CACHE_TTL_MS;
-  const fetchFn = options.fetchFn ?? globalThis.fetch;
-  const now = options.now ?? Date.now;
   const shouldPersist =
-    options.persist ??
-    (options.cachePath !== undefined
-      ? process.env.NODE_ENV !== "production"
-      : process.env.NODE_ENV !== "production" &&
-        process.env.NODE_ENV !== "test");
+    options.persist ?? shouldPersistByDefault(options.cachePath !== undefined);
 
-  const linkMetadataMap: Record<string, LinkMetadata> = {};
-  let cacheUpdated = false;
-
-  await Promise.all(
-    uniqueLinks.map(async (url: string) => {
-      const resolution = await resolveMetadataEntry(url, cache[url], {
-        timeoutMs,
-        ttlMs,
-        fetchFn,
-        now,
-      });
-
-      linkMetadataMap[url] = resolution.metadata;
-
-      switch (resolution.kind) {
-        case "cached":
-          break;
-        case "refreshed":
-          cache[url] = resolution.metadata;
-          cacheUpdated = true;
-          break;
-        case "stale":
-        case "failed":
-          console.error(
-            `Failed to fetch metadata for ${url}:`,
-            resolution.failure.error,
-          );
-          break;
-      }
-    }),
+  const { metadataMap, updatedCount, failures } = await refreshMetadataCache(
+    uniqueLinks,
+    cache,
+    {
+      timeoutMs: options.timeoutMs ?? SERVER_FETCH_TIMEOUT_MS,
+      ttlMs: options.ttlMs ?? DEFAULT_CACHE_TTL_MS,
+      fetchFn: options.fetchFn ?? globalThis.fetch,
+      now: options.now ?? Date.now,
+    },
   );
 
-  if (cacheUpdated && shouldPersist) {
-    await saveCache(cache, cachePath);
+  for (const { url, error } of failures) {
+    console.error(`Failed to fetch metadata for ${url}:`, error);
   }
 
-  return linkMetadataMap;
+  if (updatedCount > 0 && shouldPersist) {
+    await saveCache(cache, options.cachePath ?? CACHE_PATH);
+  }
+
+  return metadataMap;
 }
 
 export async function getUrlMetadata(
