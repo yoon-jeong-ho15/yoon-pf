@@ -1,7 +1,8 @@
-import ReviewItem from "@/components/(markdown)/reviewitem";
+import ReviewItem from "@/components/(markdown)/review-item";
 import {
-  generateMarkdownStaticParams,
-  getDetailPageData,
+  generatePostStaticParams,
+  getPostBySlug,
+  isReviewPost,
 } from "@/lib/posts";
 import { markdownToHtml } from "@/lib/markdown";
 import { notFound } from "next/navigation";
@@ -10,7 +11,7 @@ import { getLinkMetadataMap } from "@/lib/metadata";
 import PostContent from "@/components/(markdown)/post-content";
 
 export async function generateStaticParams() {
-  return generateMarkdownStaticParams("blogs");
+  return generatePostStaticParams("blogs");
 }
 
 export default async function Page({
@@ -20,21 +21,21 @@ export default async function Page({
 }) {
   const { slug } = await params;
 
-  const data = await getDetailPageData("blogs", slug);
+  const post = await getPostBySlug("blogs", slug);
+  if (!post) return notFound();
 
-  if (!data) return notFound();
-
-  const { meta, body } = data;
-  const content = await markdownToHtml(body);
-  const metadataMap = await getLinkMetadataMap(meta.frontmatter.link);
-  const isReview = meta.slug[0] === "review";
+  const { meta, body } = post;
+  const [content, metadataMap] = await Promise.all([
+    markdownToHtml(body),
+    getLinkMetadataMap(meta.frontmatter.link),
+  ]);
 
   return (
     <MetadataProvider metadataMap={metadataMap}>
-      <PostContent meta={meta} content={content}>
-        {isReview && (
+      <PostContent post={meta} content={content}>
+        {isReviewPost(meta) && (
           <div className="flex justify-center">
-            <ReviewItem item={meta} />
+            <ReviewItem post={meta} />
           </div>
         )}
       </PostContent>

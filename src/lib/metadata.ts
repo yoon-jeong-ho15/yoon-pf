@@ -5,7 +5,6 @@ import type { LinkMetadata } from "@/types";
 import {
   DEFAULT_CACHE_TTL_MS,
   SERVER_FETCH_TIMEOUT_MS,
-  fetchUrlMetadata,
   refreshMetadataCache,
 } from "./metadata-extractor.js";
 
@@ -25,12 +24,6 @@ export type GetLinkMetadataMapOptions = {
   persist?: boolean;
   timeoutMs?: number;
   ttlMs?: number;
-  fetchFn?: typeof fetch;
-  now?: () => number;
-};
-
-export type GetUrlMetadataOptions = {
-  timeoutMs?: number;
   fetchFn?: typeof fetch;
   now?: () => number;
 };
@@ -90,22 +83,4 @@ export async function getLinkMetadataMap(
   }
 
   return metadataMap;
-}
-
-export async function getUrlMetadata(
-  url: string,
-  options: GetUrlMetadataOptions = {},
-): Promise<LinkMetadata> {
-  const result = await fetchUrlMetadata(url, {
-    timeoutMs: options.timeoutMs ?? SERVER_FETCH_TIMEOUT_MS,
-    fetchFn: options.fetchFn ?? globalThis.fetch,
-    now: options.now ?? Date.now,
-  });
-
-  if (result.ok) {
-    return result.metadata;
-  }
-
-  console.error(`Failed to fetch metadata for ${url}:`, result.error);
-  return { url, title: url };
 }

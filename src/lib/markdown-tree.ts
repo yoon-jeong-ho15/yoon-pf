@@ -2,16 +2,17 @@ import fs from "fs";
 import Path from "path";
 import matter from "gray-matter";
 import { cache } from "react";
-import {
+import type {
   CategoryFrontmatter,
   CategoryTree,
-  NoteMeta,
+  ContentSection,
+  PostMeta,
 } from "@/types";
 import {
   normalizeFrontmatter,
-  normalizeNoteFrontmatter,
+  normalizePostFrontmatter,
 } from "@/lib/frontmatter";
-import { resolveThumbnail } from "@/lib/image-resolver";
+import { resolvePostImage } from "@/lib/image-resolver";
 
 export const CONTENT_ROOT_PATH = Path.join(process.cwd(), "md");
 
@@ -22,7 +23,7 @@ export const isContentEntry = (name: string) =>
   !name.startsWith(".") && !name.startsWith("_");
 
 /**
- * Builds a slug from a content path, dropping the leading content type segment
+ * Builds a slug from a content path, dropping the leading section segment
  * (e.g. `<root>/blogs/review/book.md` → `["review", "book"]`).
  */
 function toSlug(rootPath: string, fullPath: string): string[] {
@@ -42,7 +43,7 @@ async function readContentEntries(dirPath: string) {
 }
 
 /** Explicit `order` first (ascending), then title alphabetically. */
-function compareNotes(a: NoteMeta, b: NoteMeta): number {
+function comparePosts(a: PostMeta, b: PostMeta): number {
   const orderA = a.frontmatter.order;
   const orderB = b.frontmatter.order;
 
@@ -54,21 +55,21 @@ function compareNotes(a: NoteMeta, b: NoteMeta): number {
   return a.frontmatter.title.localeCompare(b.frontmatter.title);
 }
 
-async function parseNoteFile(
+async function parsePostFile(
   fullPath: string,
   rootPath: string,
-): Promise<NoteMeta> {
+): Promise<PostMeta> {
   const { data } = matter(await fs.promises.readFile(fullPath, "utf8"));
   const slug = toSlug(rootPath, fullPath);
   const fileName = slug[slug.length - 1];
 
   const [thumbnail, itemImage] = await Promise.all([
-    resolveThumbnail(fileName, "thumbnail"),
-    resolveThumbnail(fileName, "item"),
+    resolvePostImage(fileName, "thumbnails"),
+    resolvePostImage(fileName, "item"),
   ]);
 
   return {
-    frontmatter: normalizeNoteFrontmatter(data, fileName),
+    frontmatter: normalizePostFrontmatter(data, fileName),
     slug,
     thumbnail,
     itemImage,
@@ -104,14 +105,14 @@ async function parseCategoryDirectory(
   const entries = await readContentEntries(dirPath);
 
   const childDirs = entries.filter((entry) => entry.isDirectory());
-  const noteFiles = entries.filter(
+  const postFiles = entries.filter(
     (entry) =>
       entry.isFile() &&
       entry.name.endsWith(".md") &&
       entry.name !== CATEGORY_INDEX_FILE,
   );
 
-  const [index, children, notes] = await Promise.all([
+  const [index, children, posts] = await Promise.all([
     parseCategoryIndex(dirPath, dirName),
     Promise.all(
       childDirs.map((entry) =>
@@ -119,8 +120,8 @@ async function parseCategoryDirectory(
       ),
     ),
     Promise.all(
-      noteFiles.map((entry) =>
-        parseNoteFile(Path.join(dirPath, entry.name), rootPath),
+      postFiles.map((entry) =>
+        parsePostFile(Path.join(dirPath, entry.name), rootPath),
       ),
     ),
   ]);
@@ -128,21 +129,21 @@ async function parseCategoryDirectory(
   return {
     slug: toSlug(rootPath, dirPath),
     children,
-    notes: notes.sort(compareNotes),
+    posts: posts.sort(comparePosts),
     frontmatter: index.frontmatter,
     description: index.description,
   };
 }
 
-export const getMDTree = cache(async (
-  type: string,
+export const getCategoryTree = cache(async (
+  section: ContentSection,
   rootPath = CONTENT_ROOT_PATH,
 ): Promise<CategoryTree[]> => {
-  const typePath = Path.join(rootPath, type);
+  const sectionPath = Path.join(rootPath, section);
 
   let entries: fs.Dirent[];
   try {
-    entries = await readContentEntries(typePath);
+    entries = await readContentEntries(sectionPath);
   } catch (error) {
     if (isMissingPathError(error)) return [];
     throw error;
@@ -152,7 +153,7 @@ export const getMDTree = cache(async (
     entries
       .filter((entry) => entry.isDirectory())
       .map((entry) =>
-        parseCategoryDirectory(Path.join(typePath, entry.name), rootPath),
+        parseCategoryDirectory(Path.join(sectionPath, entry.name), rootPath),
       ),
   );
 });

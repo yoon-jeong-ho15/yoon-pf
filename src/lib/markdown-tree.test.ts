@@ -2,9 +2,9 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { getMDTree } from "./markdown-tree";
+import { getCategoryTree } from "./markdown-tree";
 
-test("normalizes frontmatter when reading categories and notes", async () => {
+test("normalizes frontmatter when reading categories and posts", async () => {
   const root = await mkdtemp(join(tmpdir(), "markdown-tree-"));
 
   try {
@@ -38,7 +38,7 @@ test("normalizes frontmatter when reading categories and notes", async () => {
       writeFile(join(categoryPath, "last.md"), "---\ntitle: Beta\n---\n"),
     ]);
 
-    const [category] = await getMDTree("blogs", root);
+    const [category] = await getCategoryTree("blogs", root);
 
     expect(category?.frontmatter).toEqual({
       title: "review",
@@ -46,14 +46,14 @@ test("normalizes frontmatter when reading categories and notes", async () => {
       tags: ["reading", "reviews"],
     });
     expect(category.description).toBe("Category description\n");
-    expect(category.notes.map(({ frontmatter }) => frontmatter.title)).toEqual([
+    expect(category.posts.map(({ frontmatter }) => frontmatter.title)).toEqual([
       "zulu",
       "alpha",
       "Beta",
       "Zebra",
     ]);
 
-    const [first, second] = category.notes;
+    const [first, second] = category.posts;
     expect(first.frontmatter).toEqual({
       title: "zulu",
       order: 2,

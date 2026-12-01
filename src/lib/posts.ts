@@ -1,20 +1,23 @@
 import fs from "fs";
 import Path from "path";
 import matter from "gray-matter";
-import type { CategoryTree, NoteMeta } from "@/types";
-import { collectNotes } from "@/lib/tree";
+import type { ContentSection, PostMeta } from "@/types";
+import { collectPosts } from "@/lib/tree";
 import {
   CONTENT_ROOT_PATH,
-  getMDTree,
+  getCategoryTree,
   isMissingPathError,
 } from "@/lib/markdown-tree";
 
-async function getPostBodyBySlug(
-  type: string,
+const REVIEW_CATEGORY = "review";
+
+/** Reads a post's markdown body (frontmatter stripped); null when the file does not exist. */
+async function readPostBody(
+  section: ContentSection,
   slug: string[],
   rootPath = CONTENT_ROOT_PATH,
 ): Promise<string | null> {
-  const fullPath = Path.join(rootPath, type, ...slug) + ".md";
+  const fullPath = Path.join(rootPath, section, ...slug) + ".md";
   const relativePath = Path.relative(rootPath, fullPath);
 
   if (
@@ -37,31 +40,43 @@ async function getPostBodyBySlug(
   return matter(content).content;
 }
 
-export function getAllPostFromTree(tree: CategoryTree[]): NoteMeta[] {
-  return collectNotes(tree);
+/** Every post in a section, in tree order (category first, then its sub-categories). */
+export async function getPosts(
+  section: ContentSection,
+  rootPath?: string,
+): Promise<PostMeta[]> {
+  return collectPosts(await getCategoryTree(section, rootPath));
 }
 
-export async function getDetailPageData(
-  type: string,
+/** Sort comparator: most recent `date` first. */
+export function compareByNewest(a: PostMeta, b: PostMeta): number {
+  return b.frontmatter.date.localeCompare(a.frontmatter.date);
+}
+
+/** Posts under the top-level `review` category render the ReviewItem summary. */
+export function isReviewPost(post: PostMeta): boolean {
+  return post.slug[0] === REVIEW_CATEGORY;
+}
+
+export async function getPostBySlug(
+  section: ContentSection,
   slug: string[],
   rootPath?: string,
-): Promise<{ meta: NoteMeta; body: string } | null> {
-  const tree = await getMDTree(type, rootPath);
+): Promise<{ meta: PostMeta; body: string } | null> {
   const targetSlug = slug.join("/");
-  const meta = collectNotes(tree).find(
-    (note) => note.slug.join("/") === targetSlug,
+  const meta = (await getPosts(section, rootPath)).find(
+    (post) => post.slug.join("/") === targetSlug,
   );
 
   if (!meta) return null;
 
-  const body = await getPostBodyBySlug(type, meta.slug, rootPath);
+  const body = await readPostBody(section, meta.slug, rootPath);
   return body === null ? null : { meta, body };
 }
 
-export async function generateMarkdownStaticParams(
-  type: string,
+export async function generatePostStaticParams(
+  section: ContentSection,
   rootPath?: string,
 ) {
-  const tree = await getMDTree(type, rootPath);
-  return collectNotes(tree).map(({ slug }) => ({ slug }));
+  return (await getPosts(section, rootPath)).map(({ slug }) => ({ slug }));
 }

@@ -7,7 +7,7 @@ import { WORK_CATEGORIES, WORKS } from "@/data/works";
 type Props = { params: Promise<{ category: string }> };
 
 function getCategory(slug: string) {
-  const category = WORK_CATEGORIES.find((item) => item.slug === slug);
+  const category = WORK_CATEGORIES.find((category) => category.slug === slug);
   if (!category) notFound();
   return category;
 }
@@ -37,7 +37,7 @@ export default async function WorkCategoryPage({ params }: Props) {
       {category.slug === "web" ? (
         <WebProjects projects={works.filter((work) => work.category === "web")} />
       ) : (
-        <WorksGallery initialWorks={works} />
+        <WorksGallery works={works} />
       )}
     </section>
   );

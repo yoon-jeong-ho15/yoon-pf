@@ -1,4 +1,4 @@
-import { CategoryTree, NoteMeta } from "@/types";
+import { CategoryTree, PostMeta } from "@/types";
 
 export function walkTree(
   tree: CategoryTree[] | CategoryTree,
@@ -23,15 +23,13 @@ export function walkTree(
   }
 }
 
-export function collectNotes(tree: CategoryTree[] | CategoryTree): NoteMeta[] {
-  const notes: NoteMeta[] = [];
+export function collectPosts(tree: CategoryTree[] | CategoryTree): PostMeta[] {
+  const posts: PostMeta[] = [];
 
   walkTree(tree, (node) => {
-    if (node.notes) {
-      notes.push(...node.notes);
-    }
+    posts.push(...node.posts);
   });
 
-  return notes;
+  return posts;
 }
 

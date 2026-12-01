@@ -6,7 +6,7 @@ import { Modal, ModalClose, ModalContent, ModalTitle, ModalTrigger } from "./ui/
 import { MobileMenu } from "./navbar/mobile-menu";
 import { FrontmatterItem } from "./ui/frontmatter";
 import { DraggableCard } from "./ui/draggable-card";
-import ReviewItem from "./(markdown)/reviewitem";
+import ReviewItem from "./(markdown)/review-item";
 import { MetadataProvider } from "@/hooks/useMetadata";
 import "@/app/globals.css";
 
@@ -193,7 +193,7 @@ test("review item preserves field ordering, arbitrary extra fields, vertical lin
       }}
     >
       <ReviewItem
-        item={{
+        post={{
           slug: ["review", "kindred"],
           itemImage: "/android-chrome-192x192.png",
           frontmatter: {
@@ -204,7 +204,7 @@ test("review item preserves field ordering, arbitrary extra fields, vertical lin
             author: "Octavia Butler",
             title: "Kindred",
             customNote: "Annotated copy",
-          } as unknown as Parameters<typeof ReviewItem>[0]["item"]["frontmatter"],
+          } as unknown as Parameters<typeof ReviewItem>[0]["post"]["frontmatter"],
         }}
       />
     </MetadataProvider>,
