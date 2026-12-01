@@ -33,26 +33,49 @@ export function Modal({ children, defaultOpen = false }: { children: React.React
   );
 }
 
-export function ModalTrigger({ children, asChild, className }: { children: React.ReactNode; asChild?: boolean; className?: string }) {
-  const { open } = useModal();
+type ClickableChildProps = {
+  onClick?: React.MouseEventHandler;
+  className?: string;
+};
 
-  // If asChild is true and children is a valid React element, delegate click handler and classes to the child element
-  if (asChild && React.isValidElement(children)) {
-    const child = children as React.ReactElement<{ onClick?: React.MouseEventHandler, className?: string }>;
-    return React.cloneElement(child, {
+interface ModalActionProps {
+  children: React.ReactNode;
+  asChild?: boolean;
+  className?: string;
+}
+
+/**
+ * Runs `action` on click. With `asChild`, merges the handler and className into the single
+ * child element instead of wrapping it in a button; the child's own onClick runs first and
+ * can cancel the action with `preventDefault()`.
+ */
+function ModalAction({
+  children,
+  asChild,
+  className,
+  action,
+}: ModalActionProps & { action: () => void }) {
+  if (asChild && React.isValidElement<ClickableChildProps>(children)) {
+    const childProps = children.props;
+    return React.cloneElement(children, {
       onClick: (e: React.MouseEvent) => {
-        child.props.onClick?.(e);
-        if (!e.defaultPrevented) open();
+        childProps.onClick?.(e);
+        if (!e.defaultPrevented) action();
       },
-      className: cn(child.props.className, className),
+      className: cn(childProps.className, className),
     });
   }
 
   return (
-    <button type="button" onClick={open} className={className}>
+    <button type="button" onClick={action} className={className}>
       {children}
     </button>
   );
+}
+
+export function ModalTrigger(props: ModalActionProps) {
+  const { open } = useModal();
+  return <ModalAction {...props} action={open} />;
 }
 
 interface ModalDialogProps extends React.AriaAttributes {
@@ -138,24 +161,7 @@ export function ModalDescription({ children, className }: { children: React.Reac
   return <div className={cn("text-sm text-text-muted mt-2", className)}>{children}</div>;
 }
 
-export function ModalClose({ children, asChild, className }: { children: React.ReactNode; asChild?: boolean; className?: string }) {
+export function ModalClose(props: ModalActionProps) {
   const { close } = useModal();
-
-  // If asChild is true and children is a valid React element, delegate close handler and styles
-  if (asChild && React.isValidElement(children)) {
-    const child = children as React.ReactElement<{ onClick?: React.MouseEventHandler, className?: string }>;
-    return React.cloneElement(child, {
-      onClick: (e: React.MouseEvent) => {
-        child.props.onClick?.(e);
-        if (!e.defaultPrevented) close();
-      },
-      className: cn(child.props.className, className),
-    });
-  }
-
-  return (
-    <button type="button" onClick={close} className={className}>
-      {children}
-    </button>
-  );
+  return <ModalAction {...props} action={close} />;
 }

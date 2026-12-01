@@ -22,8 +22,9 @@ export type PostFrontmatter = MarkdownFrontmatter & {
 export type PostMeta = {
   frontmatter: PostFrontmatter;
   slug: string[];
-  thumbnail?: string;
-  itemImage?: string;
+  /** Resolved by resolvePostImage; always a usable URL (falls back to the default image). */
+  thumbnail: string;
+  itemImage: string;
 };
 
 export type CategoryTree = {

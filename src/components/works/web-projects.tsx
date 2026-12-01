@@ -1,6 +1,7 @@
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
 import type { WebWorkItem } from "@/data/works";
+import { getDisplayHost } from "@/lib/url";
 
 export default function WebProjects({ projects }: { projects: WebWorkItem[] }) {
   if (projects.length === 0) {
@@ -46,7 +47,7 @@ export default function WebProjects({ projects }: { projects: WebWorkItem[] }) {
             >
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="font-medium">사이트 방문</span>
-                <span className="truncate text-xs text-text-muted">{new URL(project.url).hostname}</span>
+                <span className="truncate text-xs text-text-muted">{getDisplayHost(project.url)}</span>
               </span>
               <ArrowUpRightIcon aria-hidden="true" className="size-5 shrink-0" />
             </a>

@@ -195,6 +195,7 @@ test("review item preserves field ordering, arbitrary extra fields, vertical lin
       <ReviewItem
         post={{
           slug: ["review", "kindred"],
+          thumbnail: "/android-chrome-192x192.png",
           itemImage: "/android-chrome-192x192.png",
           frontmatter: {
             link: [linkUrl],

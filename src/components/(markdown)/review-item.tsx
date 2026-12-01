@@ -1,7 +1,6 @@
 import type { PostMeta } from "@/types";
 import { FrontmatterItem } from "@/components/ui/frontmatter";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
-import { DEFAULT_IMAGE_FALLBACK } from "@/lib/image-fallback";
 import { LinkWithPreview } from "@/components/(markdown)/links";
 import { getReviewDisplayFields } from "./review-fields";
 
@@ -12,7 +11,7 @@ export default function ReviewItem({ post }: { post: PostMeta }) {
     <div className="flex rounded-lg shadow-lg p-6 border border-muted">
       <div className="relative w-80 h-80 justify-center overflow-hidden">
         <ImageWithFallback
-          src={post.itemImage || DEFAULT_IMAGE_FALLBACK}
+          src={post.itemImage}
           alt={`${post.frontmatter.title} cover`}
           fill={true}
           className="object-contain"

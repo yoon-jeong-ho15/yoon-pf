@@ -70,3 +70,11 @@ export const WORKS: WorkItem[] = [
     url: "https://nps.yoonjeongho.com",
   },
 ];
+
+export function getWorksByCategory(category: WorkCategory): WorkItem[] {
+  return WORKS.filter((work) => work.category === category);
+}
+
+export function isWebWork(work: WorkItem): work is WebWorkItem {
+  return work.category === "web";
+}

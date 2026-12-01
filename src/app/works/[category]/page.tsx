@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import WorksGallery from "@/components/works/works-gallery";
 import WebProjects from "@/components/works/web-projects";
-import { WORK_CATEGORIES, WORKS } from "@/data/works";
+import { WORK_CATEGORIES, getWorksByCategory, isWebWork } from "@/data/works";
 
 type Props = { params: Promise<{ category: string }> };
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WorkCategoryPage({ params }: Props) {
   const category = getCategory((await params).category);
-  const works = WORKS.filter((work) => work.category === category.slug);
+  const works = getWorksByCategory(category.slug);
 
   return (
     <section className="flex flex-col gap-6" aria-labelledby="category-title">
@@ -35,7 +35,7 @@ export default async function WorkCategoryPage({ params }: Props) {
         <p className="text-sm text-text-secondary">{category.description}</p>
       </div>
       {category.slug === "web" ? (
-        <WebProjects projects={works.filter((work) => work.category === "web")} />
+        <WebProjects projects={works.filter(isWebWork)} />
       ) : (
         <WorksGallery works={works} />
       )}

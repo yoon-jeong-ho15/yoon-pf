@@ -1,16 +1,9 @@
 "use client";
 
-import { LinkMetadata } from "@/types";
+import type { LinkMetadata } from "@/types";
 import { useMetadata } from "@/hooks/useMetadata";
 import { HoverPopupCard } from "@/components/ui/hover-popup-card";
-
-function getDomainFromURL(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return "";
-  }
-}
+import { getDisplayHost } from "@/lib/url";
 
 function LinkPreview({ metaData }: { metaData: LinkMetadata }) {
   return (
@@ -33,7 +26,7 @@ function LinkPreview({ metaData }: { metaData: LinkMetadata }) {
           <p className="text-xs line-clamp-2 mb-2">{metaData.description}</p>
         )}
         <div className="text-[10px] truncate text-muted">
-          {getDomainFromURL(metaData.url) || metaData.url}
+          {getDisplayHost(metaData.url)}
         </div>
       </div>
     </div>
@@ -49,7 +42,7 @@ export function LinkWithPreview({ url }: { url: string }) {
         content={metaData ? <LinkPreview metaData={metaData} /> : null}
       >
         <a href={url} className="hover:underline" target="_blank">
-          {getDomainFromURL(url) || url}
+          {getDisplayHost(url)}
         </a>
       </HoverPopupCard>
     </span>

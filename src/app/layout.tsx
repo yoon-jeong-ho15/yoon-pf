@@ -17,26 +17,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html>
+    <html lang="ko" suppressHydrationWarning>
       <head>
-        {/* <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
-          integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV"
-          crossOrigin="anonymous"
-        /> */}
         <link
           rel="icon"
           type="image/png"
           sizes="192x192"
           href="/android-chrome-192x192.png"
         />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="192x192"
-          href="/apple-touch-icon.png"
-        />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
       <body
         className={cn(
@@ -45,11 +34,9 @@ export default function RootLayout({
         )}
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <div>
-            <Navbar />
-          </div>
+          <Navbar />
 
-          <div id="main-layout" className={cn("flex flex-col flex-1 mt-4")}>
+          <div id="main-layout" className="flex flex-col flex-1 mt-4">
             {children}
           </div>
           <Footer />

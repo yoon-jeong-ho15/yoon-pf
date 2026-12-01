@@ -29,6 +29,36 @@ function resolveAssetUrl(assetUrl, baseUrl) {
   }
 }
 
+const TITLE_SELECTORS = ['meta[property="og:title"]'];
+const DESCRIPTION_SELECTORS = [
+  'meta[property="description"]',
+  'meta[name="description"]',
+  'meta[property="og:description"]',
+  'meta[name="og:description"]',
+];
+const IMAGE_SELECTORS = [
+  'meta[property="image"]',
+  'meta[name="image"]',
+  'meta[property="og:image"]',
+  'meta[name="og:image"]',
+];
+const ICON_SELECTORS = [
+  'link[rel="icon"]',
+  'link[rel="shortcut icon"]',
+  'link[rel="apple-touch-icon"]',
+];
+
+/**
+ * Returns the first non-empty `attribute` value among `selectors`, in priority order.
+ */
+function firstAttr($, selectors, attribute) {
+  for (const selector of selectors) {
+    const value = $(selector).attr(attribute)?.trim();
+    if (value) return value;
+  }
+  return undefined;
+}
+
 /**
  * Extracts link metadata from an HTML string using the shared selector rules.
  */
@@ -36,30 +66,10 @@ export function extractMetadataFromHtml(url, html, fetchedAt = Date.now()) {
   const $ = cheerio.load(html);
 
   const title =
-    $('meta[property="og:title"]').attr("content")?.trim() ||
-    $("title").text().trim() ||
-    url;
-
-  const description =
-    $('meta[property="description"]').attr("content")?.trim() ||
-    $('meta[name="description"]').attr("content")?.trim() ||
-    $('meta[property="og:description"]').attr("content")?.trim() ||
-    $('meta[name="og:description"]').attr("content")?.trim() ||
-    undefined;
-
-  const rawImage =
-    $('meta[property="image"]').attr("content") ||
-    $('meta[name="image"]').attr("content") ||
-    $('meta[property="og:image"]').attr("content") ||
-    $('meta[name="og:image"]').attr("content");
-
-  const rawIcon =
-    $('link[rel="icon"]').attr("href") ||
-    $('link[rel="shortcut icon"]').attr("href") ||
-    $('link[rel="apple-touch-icon"]').attr("href");
-
-  const image = resolveAssetUrl(rawImage, url);
-  const icon = resolveAssetUrl(rawIcon, url);
+    firstAttr($, TITLE_SELECTORS, "content") || $("title").text().trim() || url;
+  const description = firstAttr($, DESCRIPTION_SELECTORS, "content");
+  const image = resolveAssetUrl(firstAttr($, IMAGE_SELECTORS, "content"), url);
+  const icon = resolveAssetUrl(firstAttr($, ICON_SELECTORS, "href"), url);
 
   return {
     url,
@@ -82,8 +92,14 @@ export function isMetadataExpired(
   return now - entry.fetchedAt > ttlMs;
 }
 
+function isAbortError(error) {
+  const name = error && typeof error === "object" && "name" in error ? String(error.name) : "";
+  return name === "TimeoutError" || name === "AbortError";
+}
+
 /**
  * Fetches and parses metadata for a URL, distinguishing success from failure.
+ * The request (headers and body) is aborted once `timeoutMs` elapses.
  */
 export async function fetchUrlMetadata(url, options = {}) {
   const {
@@ -101,26 +117,15 @@ export async function fetchUrlMetadata(url, options = {}) {
   }
 
   const controller = new AbortController();
-  const timeoutError = new DOMException(
-    `Metadata fetch timed out after ${timeoutMs}ms`,
-    "TimeoutError",
-  );
-  let timedOut = false;
-  let timeoutId;
+  const timeoutId = setTimeout(() => {
+    controller.abort(
+      new DOMException(`Metadata fetch timed out after ${timeoutMs}ms`, "TimeoutError"),
+    );
+  }, timeoutMs);
 
-  const timeoutPromise = new Promise((_, reject) => {
-    timeoutId = setTimeout(() => {
-      timedOut = true;
-      controller.abort(timeoutError);
-      reject(timeoutError);
-    }, timeoutMs);
-  });
-
-  const performFetch = async () => {
+  try {
     const res = await fetchFn(url, {
-      headers: {
-        "User-Agent": "Twitterbot/1.0",
-      },
+      headers: { "User-Agent": "Twitterbot/1.0" },
       signal: controller.signal,
     });
 
@@ -134,29 +139,12 @@ export async function fetchUrlMetadata(url, options = {}) {
     }
 
     const html = await res.text();
-    return {
-      ok: true,
-      metadata: extractMetadataFromHtml(url, html, now()),
-    };
-  };
-
-  const fetchPromise = performFetch();
-  // Prevent unhandled rejection if timeoutPromise settles first and fetch rejects later.
-  fetchPromise.catch(() => {});
-
-  try {
-    return await Promise.race([fetchPromise, timeoutPromise]);
+    return { ok: true, metadata: extractMetadataFromHtml(url, html, now()) };
   } catch (error) {
-    const errorName =
-      error && typeof error === "object" && "name" in error
-        ? String(error.name)
-        : "";
-    const isTimeout =
-      timedOut || errorName === "TimeoutError" || errorName === "AbortError";
-
+    const timedOut = controller.signal.aborted || isAbortError(error);
     return {
       ok: false,
-      reason: isTimeout ? "timeout" : "network",
+      reason: timedOut ? "timeout" : "network",
       error: error instanceof Error ? error.message : String(error),
     };
   } finally {

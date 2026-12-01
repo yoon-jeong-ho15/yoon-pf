@@ -89,8 +89,6 @@ describe("metadata extraction and caching", () => {
     const prefetchResult = await prefetchMetadata({
       mdDir: join(tempDir, "md"),
       cachePath: buildCachePath,
-      legacyCachePath: join(tempDir, "missing-legacy.json"),
-      oldCachePath: join(tempDir, "missing-old.json"),
       fetchFn: mockFetch,
       now: () => fixedNow,
     });
@@ -221,8 +219,6 @@ describe("metadata extraction and caching", () => {
     const prefetchResult = await prefetchMetadata({
       mdDir: join(tempDir, "md"),
       cachePath: buildCachePath,
-      legacyCachePath: join(tempDir, "none1.json"),
-      oldCachePath: join(tempDir, "none2.json"),
       fetchFn: failingFetch,
       now: () => currentNow,
     });
@@ -363,8 +359,6 @@ describe("metadata extraction and caching", () => {
     const firstRunPromise = prefetchMetadata({
       mdDir: join(tempDir, "md"),
       cachePath: buildCachePath,
-      legacyCachePath: join(tempDir, "none1.json"),
-      oldCachePath: join(tempDir, "none2.json"),
       fetchFn: mockFetch,
     });
 
@@ -390,8 +384,6 @@ describe("metadata extraction and caching", () => {
     const secondRun = await prefetchMetadata({
       mdDir: join(tempDir, "md"),
       cachePath: buildCachePath,
-      legacyCachePath: join(tempDir, "none1.json"),
-      oldCachePath: join(tempDir, "none2.json"),
       fetchFn: mockFetch,
     });
 

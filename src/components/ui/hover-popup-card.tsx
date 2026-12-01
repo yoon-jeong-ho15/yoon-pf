@@ -4,6 +4,23 @@ import { useState, useRef, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
+// Popup placement budget, sized for the link preview card (w-64 ≈ 256px wide).
+const POPUP_GAP_PX = 8;
+const POPUP_MAX_HEIGHT_PX = 200;
+const POPUP_HALF_WIDTH_PX = 130;
+
+/** Places the popup centered below the anchor, kept inside the viewport. */
+function getPopupPosition(anchor: DOMRect) {
+  const centerX = anchor.left + anchor.width / 2;
+  return {
+    top: Math.min(anchor.bottom + POPUP_GAP_PX, window.innerHeight - POPUP_MAX_HEIGHT_PX),
+    left: Math.min(
+      Math.max(centerX, POPUP_HALF_WIDTH_PX),
+      window.innerWidth - POPUP_HALF_WIDTH_PX,
+    ),
+  };
+}
+
 interface HoverPopupCardProps {
   children: ReactNode;
   content: ReactNode;
@@ -44,14 +61,7 @@ export function HoverPopupCard({ children, content, className = "", as: Componen
       {isHovered && rect && createPortal(
         <div
           className="fixed z-50 pointer-events-none"
-          style={{
-            top: Math.min(rect.bottom + 8, window.innerHeight - 200),
-            left: Math.max(
-              0,
-              Math.min(rect.left + rect.width / 2, window.innerWidth - 130),
-            ),
-            transform: "translateX(-50%)",
-          }}
+          style={{ ...getPopupPosition(rect), transform: "translateX(-50%)" }}
         >
           {content}
         </div>,

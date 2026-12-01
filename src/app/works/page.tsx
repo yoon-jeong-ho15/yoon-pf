@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
-import { WORK_CATEGORIES, WORKS } from "@/data/works";
+import { WORK_CATEGORIES, getWorksByCategory } from "@/data/works";
 
 export const metadata = {
   title: "Works | 윤정호",
@@ -11,7 +11,7 @@ export default function WorksPage() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {WORK_CATEGORIES.map((category) => {
-        const count = WORKS.filter((work) => work.category === category.slug).length;
+        const count = getWorksByCategory(category.slug).length;
 
         return (
           <Link

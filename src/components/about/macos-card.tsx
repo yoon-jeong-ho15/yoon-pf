@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { DraggableCard } from "../ui/draggable-card";
+import { DraggableCard } from "@/components/ui/draggable-card";
 import { cn } from "@/lib/utils";
 
 interface MacosCardProps {
