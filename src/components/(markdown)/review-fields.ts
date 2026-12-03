@@ -1,4 +1,4 @@
-import type { NoteFrontmatter } from "@/types";
+import type { PostFrontmatter } from "@/types";
 
 const HIDDEN_REVIEW_FIELDS = new Set(["date", "tags"]);
 
@@ -37,7 +37,7 @@ function formatReviewFieldValue(value: unknown): string | string[] | undefined {
  * and converting numeric values into display strings.
  */
 export function getReviewDisplayFields(
-  frontmatter: NoteFrontmatter & Record<string, unknown>,
+  frontmatter: PostFrontmatter & Record<string, unknown>,
 ): ReviewDisplayField[] {
   return Object.entries(frontmatter)
     .filter(([key]) => !HIDDEN_REVIEW_FIELDS.has(key))

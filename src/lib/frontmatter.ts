@@ -1,4 +1,4 @@
-import type { NoteFrontmatter } from "@/types";
+import type { PostFrontmatter } from "@/types";
 
 function normalizeStringList(value: unknown): string[] | undefined {
   if (typeof value === "string") return [value];
@@ -23,10 +23,10 @@ export function normalizeFrontmatter(
   };
 }
 
-export function normalizeNoteFrontmatter(
+export function normalizePostFrontmatter(
   data: Record<string, unknown>,
   fileName: string,
-): NoteFrontmatter {
+): PostFrontmatter {
   const { date, order, ...metadata } = data;
 
   return {

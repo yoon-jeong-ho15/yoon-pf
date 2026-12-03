@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   calculateTranslationBounds,
   clampCardPosition,
-} from "./draggable-card";
+} from "./drag-geometry";
 
 describe("DraggableCard coordinate bounds calculation", () => {
   test("computes translation bounds relative to the card's un-translated origin", () => {

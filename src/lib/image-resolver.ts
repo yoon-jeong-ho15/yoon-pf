@@ -2,54 +2,51 @@ import fs from "fs";
 import Path from "path";
 import { DEFAULT_IMAGE_FALLBACK } from "@/lib/image-fallback";
 
-let imageCachePromise: Promise<{ thumbnails: Set<string>; item: Set<string> }> | null = null;
+/** Folders under `public/` that hold per-post images, named after the post file. */
+export type PostImageDir = "thumbnails" | "item";
 
-async function getImageCache() {
-  if (!imageCachePromise) {
-    imageCachePromise = (async () => {
-      const readDirSet = async (dirName: string) => {
-        try {
-          const files = await fs.promises.readdir(Path.join(process.cwd(), "public", dirName));
-          return new Set(files);
-        } catch {
-          return new Set<string>();
-        }
-      };
+const POST_IMAGE_DIRS: PostImageDir[] = ["thumbnails", "item"];
+const IMAGE_EXTENSIONS = [".jpg", ".webp", ".png", ".jpeg", ".gif"];
 
-      const [thumbnails, item] = await Promise.all([
-        readDirSet("thumbnails"),
-        readDirSet("item"),
-      ]);
+let imageIndexPromise: Promise<Record<PostImageDir, Set<string>>> | null = null;
 
-      return { thumbnails, item };
-    })();
+async function listPublicDir(dirName: string): Promise<Set<string>> {
+  try {
+    const files = await fs.promises.readdir(Path.join(process.cwd(), "public", dirName));
+    return new Set(files);
+  } catch {
+    return new Set();
   }
-  return imageCachePromise;
 }
 
-export async function resolveThumbnail(
-  fileName: string,
-  priority: "thumbnail" | "item",
-): Promise<string> {
-  const cache = await getImageCache();
-  const extensions = [".jpg", ".webp", ".png", ".jpeg", ".gif"];
-  const checkList =
-    priority === "thumbnail"
-      ? [
-          { dir: "thumbnails", set: cache.thumbnails },
-          { dir: "item", set: cache.item },
-        ]
-      : [
-          { dir: "item", set: cache.item },
-          { dir: "thumbnails", set: cache.thumbnails },
-        ];
+/** Reads each image folder once per process and reuses the file listing. */
+function getImageIndex() {
+  imageIndexPromise ??= (async () => {
+    const [thumbnails, item] = await Promise.all(POST_IMAGE_DIRS.map(listPublicDir));
+    return { thumbnails, item };
+  })();
+  return imageIndexPromise;
+}
 
-  for (const { dir, set } of checkList) {
-    for (const ext of extensions) {
-      const targetFileName = `${fileName}${ext}`;
-      if (set.has(targetFileName)) {
-        return `/${dir}/${targetFileName}`;
-      }
+/**
+ * Finds the public URL of a post image, looking in `preferredDir` first and then the other
+ * folders. Images are matched by file name only, so post file names must be unique across
+ * categories. Falls back to the default image when nothing matches.
+ */
+export async function resolvePostImage(
+  fileName: string,
+  preferredDir: PostImageDir,
+): Promise<string> {
+  const index = await getImageIndex();
+  const searchOrder = [
+    preferredDir,
+    ...POST_IMAGE_DIRS.filter((dir) => dir !== preferredDir),
+  ];
+
+  for (const dir of searchOrder) {
+    for (const ext of IMAGE_EXTENSIONS) {
+      const candidate = `${fileName}${ext}`;
+      if (index[dir].has(candidate)) return `/${dir}/${candidate}`;
     }
   }
   return DEFAULT_IMAGE_FALLBACK;

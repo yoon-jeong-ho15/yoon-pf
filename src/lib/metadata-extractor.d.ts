@@ -72,3 +72,24 @@ export function resolveMetadataEntry(
   cachedEntry: LinkMetadata | undefined,
   options?: ResolveMetadataOptions,
 ): Promise<MetadataResolution>;
+
+export type RefreshMetadataCacheOptions = ResolveMetadataOptions & {
+  sequential?: boolean;
+};
+
+export type MetadataRefreshFailure = {
+  url: string;
+  error: string;
+};
+
+export type MetadataCacheRefresh = {
+  metadataMap: Record<string, LinkMetadata>;
+  updatedCount: number;
+  failures: MetadataRefreshFailure[];
+};
+
+export function refreshMetadataCache(
+  urls: Iterable<string>,
+  cache: Record<string, LinkMetadata>,
+  options?: RefreshMetadataCacheOptions,
+): Promise<MetadataCacheRefresh>;

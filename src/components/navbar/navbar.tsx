@@ -1,9 +1,9 @@
 import { robotoMono } from "@/app/fonts";
 import { cn } from "@/lib/utils";
-import { NavLinks } from "./nav-links";
-import { MobileNavLabel } from "./mobile-nav-label";
-import { MobileMenu } from "./mobile-menu";
-import { OptionsPanel } from "../options-panel";
+import { NavLinks } from "@/components/navbar/nav-links";
+import { MobileNavLabel } from "@/components/navbar/mobile-nav-label";
+import { MobileMenu } from "@/components/navbar/mobile-menu";
+import { OptionsPanel } from "@/components/options-panel";
 
 export default function Navbar() {
   return (

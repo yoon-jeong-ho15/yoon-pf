@@ -1,12 +1,24 @@
 # Web project thumbnails
 
-Generated with the built-in image_gen tool. Final generation prompts:
+Flat, text-free illustrations drawn in HTML/CSS (no image model), rendered with headless
+Chrome at 1280×720 @2x and resized to 1672×941.
 
-## flashcards
+Shared palette, so the two read as a set inside the works page's macOS windows:
 
-Use case: stylized-concept. Asset type: polished portfolio project thumbnail, landscape 16:9 composition. Create an original editorial 3D illustration for "FlashCards", a personal flashcard learning web app. A small floating stack of beautiful thick white question-and-answer cards, one card mid-flip, subtly curved arrows suggesting spaced repetition, and a tiny green completion tick on a card. Fine printed lines suggest knowledge without legible body text. Soft paper and matte ceramic materials, refined rounded edges, understated shadows, warm off-white studio background, dark charcoal details with restrained sage green accents. Product-design editorial art direction, clean and quiet, tactile and sophisticated. The cards are the hero in the center-right, generous whitespace, all essential content within central 75 percent for flexible thumbnail cropping. Text: only "FlashCards" in precise dark modern sans-serif, prominent in upper-left. Not a screenshot, no browser chrome, no complex UI, no people, no additional words, no watermark. Premium cohesive series of web project covers.
+- blue `#2563eb` / `#3b82f6` / `#93c5fd` / `#dbeafe`: in progress, net buy
+- green `#16a34a` / `#dcfce7`: learned
+- orange `#f97316`: net sell
+- grays `#e5e7eb` / `#d1d5db` / `#9ca3af` on white `#ffffff`
 
 ## nps-today
 
-Use case: stylized-concept. Asset type: polished portfolio project thumbnail, landscape 16:9 composition. Create an original editorial 3D illustration for "NPS Today", a Korean National Pension stock-trading data tracker. A sculptural arrangement of short matte bars in both directions around a thin baseline and a smooth translucent ribbon linking small data points, conveying observation of buying and selling over time. A floating rounded white data tile with a tiny abstract calendar grid completes the scene. No coins or currency symbols, no promise of profits, neutral analytical data illustration. Soft paper and matte ceramic materials, refined rounded edges, understated shadows, warm off-white studio background, dark charcoal details with restrained cool blue accents. Product-design editorial art direction, clean and quiet, tactile and sophisticated. The data sculpture is the hero in the center-right, generous whitespace, all essential content within central 75 percent for flexible thumbnail cropping. Text: only "NPS Today" in precise dark modern sans-serif, prominent in upper-left. Not a screenshot, no browser chrome, no complex UI, no people, no additional words, no watermark. Premium cohesive series of web project covers.
+A 7×5 calendar heatmap in blue shades (top left), five streak bars, three blue and two
+orange, each after a gray label stub (top right), and a diverging net-flow bar chart around
+a gray baseline across the bottom: blue bars above, orange below. Values are decorative.
 
+## flashcards
+
+A 6×3 grid of study cards: learned cards (green fill, green check), face-down cards (blue
+with a light inner border) and unseen cards (white, gray text lines). The card in the
+middle row is lifted, scaled up and turned mid-flip (`rotateY(-24deg)`), showing a blue tag
+and dark text lines, with a soft shadow.

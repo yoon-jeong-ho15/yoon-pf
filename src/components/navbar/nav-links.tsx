@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { ActiveIndicator } from "../ui/active-indicator";
-import { useNav } from "../../hooks/useNav";
+import { ActiveIndicator } from "@/components/ui/active-indicator";
+import { useNav } from "@/hooks/useNav";
 
 export function NavLinks() {
   const { navTabs, selectedIndex } = useNav();

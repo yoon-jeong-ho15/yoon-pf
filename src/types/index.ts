@@ -1,4 +1,5 @@
-export type MD_TYPE = "blogs";
+/** Top-level folders under `md/` that hold a category tree of posts. */
+export type ContentSection = "blogs";
 
 type MarkdownFrontmatter = {
   title: string;
@@ -13,34 +14,24 @@ export type CategoryFrontmatter = MarkdownFrontmatter & {
   provide?: string[];
 };
 
-export type NoteFrontmatter = MarkdownFrontmatter & {
+export type PostFrontmatter = MarkdownFrontmatter & {
   date: string;
   order?: string | number;
 };
 
-export type BlogFrontmatter = {
-  title: string;
-  date: string;
-};
-
-export type Blog = {
-  frontmatter: BlogFrontmatter;
+export type PostMeta = {
+  frontmatter: PostFrontmatter;
   slug: string[];
-  body: string;
-};
-
-export type NoteMeta = {
-  frontmatter: NoteFrontmatter;
-  slug: string[];
-  thumbnail?: string;
-  itemImage?: string;
+  /** Resolved by resolvePostImage; always a usable URL (falls back to the default image). */
+  thumbnail: string;
+  itemImage: string;
 };
 
 export type CategoryTree = {
   frontmatter: CategoryFrontmatter;
   slug: string[];
   children: CategoryTree[];
-  notes: NoteMeta[];
+  posts: PostMeta[];
   description?: string;
 };
 

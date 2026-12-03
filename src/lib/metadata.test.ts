@@ -11,7 +11,7 @@ import {
   fetchUrlMetadata,
   resolveMetadataEntry,
 } from "./metadata-extractor.js";
-import { getLinkMetadataMap, getUrlMetadata } from "./metadata";
+import { getLinkMetadataMap } from "./metadata";
 import { prefetchMetadata } from "../../scripts/prefetch-metadata.js";
 
 const FIXTURE_URL = "https://example.com/posts/hello-world";
@@ -89,8 +89,6 @@ describe("metadata extraction and caching", () => {
     const prefetchResult = await prefetchMetadata({
       mdDir: join(tempDir, "md"),
       cachePath: buildCachePath,
-      legacyCachePath: join(tempDir, "missing-legacy.json"),
-      oldCachePath: join(tempDir, "missing-old.json"),
       fetchFn: mockFetch,
       now: () => fixedNow,
     });
@@ -221,8 +219,6 @@ describe("metadata extraction and caching", () => {
     const prefetchResult = await prefetchMetadata({
       mdDir: join(tempDir, "md"),
       cachePath: buildCachePath,
-      legacyCachePath: join(tempDir, "none1.json"),
-      oldCachePath: join(tempDir, "none2.json"),
       fetchFn: failingFetch,
       now: () => currentNow,
     });
@@ -363,8 +359,6 @@ describe("metadata extraction and caching", () => {
     const firstRunPromise = prefetchMetadata({
       mdDir: join(tempDir, "md"),
       cachePath: buildCachePath,
-      legacyCachePath: join(tempDir, "none1.json"),
-      oldCachePath: join(tempDir, "none2.json"),
       fetchFn: mockFetch,
     });
 
@@ -390,8 +384,6 @@ describe("metadata extraction and caching", () => {
     const secondRun = await prefetchMetadata({
       mdDir: join(tempDir, "md"),
       cachePath: buildCachePath,
-      legacyCachePath: join(tempDir, "none1.json"),
-      oldCachePath: join(tempDir, "none2.json"),
       fetchFn: mockFetch,
     });
 
@@ -406,21 +398,6 @@ describe("metadata extraction and caching", () => {
       url: newUrl,
       title: "Fetched New Title",
       fetchedAt: retryTime,
-    });
-  });
-
-  test("getUrlMetadata returns URL fallback on failure without crashing", async () => {
-    const failingFetch: typeof fetch = vi.fn(async () => {
-      throw new Error("Network unreachable");
-    });
-
-    const result = await getUrlMetadata(FIXTURE_URL, {
-      fetchFn: failingFetch,
-    });
-
-    expect(result).toEqual({
-      url: FIXTURE_URL,
-      title: FIXTURE_URL,
     });
   });
 

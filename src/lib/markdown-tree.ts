@@ -2,112 +2,158 @@ import fs from "fs";
 import Path from "path";
 import matter from "gray-matter";
 import { cache } from "react";
-import {
+import type {
   CategoryFrontmatter,
   CategoryTree,
-  NoteMeta,
+  ContentSection,
+  PostMeta,
 } from "@/types";
 import {
   normalizeFrontmatter,
-  normalizeNoteFrontmatter,
+  normalizePostFrontmatter,
 } from "@/lib/frontmatter";
-import { resolveThumbnail } from "@/lib/image-resolver";
+import { resolvePostImage } from "@/lib/image-resolver";
 
-const ROOT_PATH = Path.join(process.cwd(), "md");
+export const CONTENT_ROOT_PATH = Path.join(process.cwd(), "md");
 
-const isValidFile = (file: string) =>
-  !file.startsWith(".") && !file.startsWith("_");
+const CATEGORY_INDEX_FILE = "index.md";
 
-export const getMDTree = cache(async (
-  type: string,
-  rootPath = ROOT_PATH,
-): Promise<CategoryTree[]> => {
-  const dirPath = Path.join(rootPath, type);
+/** Hidden (`.`) and template (`_`) entries are not part of the content tree. */
+export const isContentEntry = (name: string) =>
+  !name.startsWith(".") && !name.startsWith("_");
 
+/**
+ * Builds a slug from a content path, dropping the leading section segment
+ * (e.g. `<root>/blogs/review/book.md` → `["review", "book"]`).
+ */
+function toSlug(rootPath: string, fullPath: string): string[] {
+  return Path.relative(rootPath, fullPath)
+    .replace(/\.md$/, "")
+    .split(Path.sep)
+    .slice(1);
+}
+
+export function isMissingPathError(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
+async function readContentEntries(dirPath: string) {
+  const entries = await fs.promises.readdir(dirPath, { withFileTypes: true });
+  return entries.filter((entry) => isContentEntry(entry.name));
+}
+
+/** Explicit `order` first (ascending), then title alphabetically. */
+function comparePosts(a: PostMeta, b: PostMeta): number {
+  const orderA = a.frontmatter.order;
+  const orderB = b.frontmatter.order;
+
+  if (orderA !== undefined && orderB !== undefined) {
+    return Number(orderA) - Number(orderB);
+  }
+  if (orderA !== undefined) return -1;
+  if (orderB !== undefined) return 1;
+  return a.frontmatter.title.localeCompare(b.frontmatter.title);
+}
+
+async function parsePostFile(
+  fullPath: string,
+  rootPath: string,
+): Promise<PostMeta> {
+  const { data } = matter(await fs.promises.readFile(fullPath, "utf8"));
+  const slug = toSlug(rootPath, fullPath);
+  const fileName = slug[slug.length - 1];
+
+  const [thumbnail, itemImage] = await Promise.all([
+    resolvePostImage(fileName, "thumbnails"),
+    resolvePostImage(fileName, "item"),
+  ]);
+
+  return {
+    frontmatter: normalizePostFrontmatter(data, fileName),
+    slug,
+    thumbnail,
+    itemImage,
+  };
+}
+
+async function parseCategoryIndex(
+  dirPath: string,
+  dirName: string,
+): Promise<{ frontmatter: CategoryFrontmatter; description?: string }> {
+  const indexPath = Path.join(dirPath, CATEGORY_INDEX_FILE);
+
+  let fileContent: string;
   try {
-    await fs.promises.access(dirPath, fs.constants.F_OK);
-  } catch {
-    return [];
+    fileContent = await fs.promises.readFile(indexPath, "utf8");
+  } catch (error) {
+    if (isMissingPathError(error)) return { frontmatter: { title: dirName } };
+    throw error;
   }
 
-  const files = (await fs.promises.readdir(dirPath)).filter(isValidFile);
-  const tree: CategoryTree[] = [];
-
-  for (const file of files) {
-    const fullPath = Path.join(dirPath, file);
-    const stat = await fs.promises.stat(fullPath);
-
-    if (stat.isDirectory()) {
-      tree.push(await parseCategoryDirectory(fullPath, rootPath));
-    }
-  }
-
-  return tree;
-});
+  const { data, content } = matter(fileContent);
+  return {
+    frontmatter: normalizeFrontmatter(data, dirName),
+    description: content,
+  };
+}
 
 async function parseCategoryDirectory(
   dirPath: string,
   rootPath: string,
 ): Promise<CategoryTree> {
   const dirName = Path.basename(dirPath);
-  const currentSlug = Path.relative(rootPath, dirPath)
-    .split(Path.sep)
-    .slice(1);
+  const entries = await readContentEntries(dirPath);
 
-  const files = (await fs.promises.readdir(dirPath)).filter(isValidFile);
+  const childDirs = entries.filter((entry) => entry.isDirectory());
+  const postFiles = entries.filter(
+    (entry) =>
+      entry.isFile() &&
+      entry.name.endsWith(".md") &&
+      entry.name !== CATEGORY_INDEX_FILE,
+  );
 
-  let categoryFrontmatter: CategoryFrontmatter = { title: dirName };
-  let categoryDescription: string | undefined = undefined;
-
-  const notes: NoteMeta[] = [];
-  const children: CategoryTree[] = [];
-
-  for (const file of files) {
-    const fullPath = Path.join(dirPath, file);
-    const stat = await fs.promises.stat(fullPath);
-
-    if (stat.isDirectory()) {
-      children.push(await parseCategoryDirectory(fullPath, rootPath));
-    } else if (file.endsWith(".md")) {
-      const fileContent = await fs.promises.readFile(fullPath, "utf8");
-      const { data, content } = matter(fileContent);
-
-      if (file === "index.md") {
-        categoryFrontmatter = normalizeFrontmatter(data, dirName);
-        categoryDescription = content;
-      } else {
-        const slug = Path.relative(rootPath, fullPath)
-          .replace(/\.md$/, "")
-          .split(Path.sep)
-          .slice(1);
-
-        const fileName = slug[slug.length - 1];
-        const thumbnail = await resolveThumbnail(fileName, "thumbnail");
-        const itemImage = await resolveThumbnail(fileName, "item");
-
-        notes.push({
-          frontmatter: normalizeNoteFrontmatter(data, fileName),
-          slug,
-          thumbnail,
-          itemImage,
-        });
-      }
-    }
-  }
-
-  notes.sort((a, b) => {
-    if (a.frontmatter.order !== undefined && b.frontmatter.order !== undefined)
-      return Number(a.frontmatter.order) - Number(b.frontmatter.order);
-    if (a.frontmatter.order !== undefined) return -1;
-    if (b.frontmatter.order !== undefined) return 1;
-    return a.frontmatter.title.localeCompare(b.frontmatter.title);
-  });
+  const [index, children, posts] = await Promise.all([
+    parseCategoryIndex(dirPath, dirName),
+    Promise.all(
+      childDirs.map((entry) =>
+        parseCategoryDirectory(Path.join(dirPath, entry.name), rootPath),
+      ),
+    ),
+    Promise.all(
+      postFiles.map((entry) =>
+        parsePostFile(Path.join(dirPath, entry.name), rootPath),
+      ),
+    ),
+  ]);
 
   return {
-    slug: currentSlug,
+    slug: toSlug(rootPath, dirPath),
     children,
-    notes,
-    frontmatter: categoryFrontmatter,
-    description: categoryDescription,
+    posts: posts.sort(comparePosts),
+    frontmatter: index.frontmatter,
+    description: index.description,
   };
 }
+
+export const getCategoryTree = cache(async (
+  section: ContentSection,
+  rootPath = CONTENT_ROOT_PATH,
+): Promise<CategoryTree[]> => {
+  const sectionPath = Path.join(rootPath, section);
+
+  let entries: fs.Dirent[];
+  try {
+    entries = await readContentEntries(sectionPath);
+  } catch (error) {
+    if (isMissingPathError(error)) return [];
+    throw error;
+  }
+
+  return Promise.all(
+    entries
+      .filter((entry) => entry.isDirectory())
+      .map((entry) =>
+        parseCategoryDirectory(Path.join(sectionPath, entry.name), rootPath),
+      ),
+  );
+});

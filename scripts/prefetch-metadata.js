@@ -5,21 +5,23 @@ import matter from "gray-matter";
 import {
   BUILD_FETCH_TIMEOUT_MS,
   DEFAULT_CACHE_TTL_MS,
-  isMetadataExpired,
-  resolveMetadataEntry,
+  refreshMetadataCache,
 } from "../src/lib/metadata-extractor.js";
 
 const MD_DIR = path.join(process.cwd(), "md");
-const DATA_DIR = path.join(process.cwd(), "src/cache");
-const NEW_CACHE_PATH = path.join(DATA_DIR, "metadata-cache.json");
-const LEGACY_CACHE_PATH = path.join(process.cwd(), ".cache/metadata-cache.json");
-const OLD_CACHE_PATH = path.join(
-  process.cwd(),
-  "src/features/(markdown)/lib/metadata-cache.json",
-);
+const CACHE_PATH = path.join(process.cwd(), "src/cache/metadata-cache.json");
 
 // Helper to filter out hidden or template files/folders
 const isValidPath = (name) => !name.startsWith(".") && !name.startsWith("_");
+
+/** Normalizes a frontmatter `link` value (string or list) into trimmed, non-empty URLs. */
+function toLinkList(value) {
+  const values = Array.isArray(value) ? value : [value];
+  return values
+    .filter((link) => typeof link === "string")
+    .map((link) => link.trim())
+    .filter(Boolean);
+}
 
 // Recursive markdown scanner
 export function scanMarkdownFiles(dir, allLinks = new Set()) {
@@ -37,16 +39,8 @@ export function scanMarkdownFiles(dir, allLinks = new Set()) {
       try {
         const fileContent = fs.readFileSync(fullPath, "utf8");
         const { data } = matter(fileContent);
-        const links = data.link;
-
-        if (typeof links === "string" && links.trim()) {
-          allLinks.add(links.trim());
-        } else if (Array.isArray(links)) {
-          links.forEach((l) => {
-            if (typeof l === "string" && l.trim()) {
-              allLinks.add(l.trim());
-            }
-          });
+        for (const link of toLinkList(data.link)) {
+          allLinks.add(link);
         }
       } catch (err) {
         console.error(`[Prefetch] Failed to parse frontmatter for ${fullPath}:`, err.message);
@@ -57,27 +51,15 @@ export function scanMarkdownFiles(dir, allLinks = new Set()) {
   return allLinks;
 }
 
-function loadExistingCache(cachePath, legacyCachePath, oldCachePath) {
-  if (fs.existsSync(cachePath)) {
-    console.log(`[Prefetch] Loading existing cache from ${cachePath}`);
-    return JSON.parse(fs.readFileSync(cachePath, "utf8"));
-  }
-  if (legacyCachePath && fs.existsSync(legacyCachePath)) {
-    console.log(`[Prefetch] Migrating cache from legacy cache: ${legacyCachePath}`);
-    return JSON.parse(fs.readFileSync(legacyCachePath, "utf8"));
-  }
-  if (oldCachePath && fs.existsSync(oldCachePath)) {
-    console.log(`[Prefetch] Migrating cache from committed src cache: ${oldCachePath}`);
-    return JSON.parse(fs.readFileSync(oldCachePath, "utf8"));
-  }
-  return {};
+function loadExistingCache(cachePath) {
+  if (!fs.existsSync(cachePath)) return {};
+  console.log(`[Prefetch] Loading existing cache from ${cachePath}`);
+  return JSON.parse(fs.readFileSync(cachePath, "utf8"));
 }
 
 export async function prefetchMetadata({
   mdDir = MD_DIR,
-  cachePath = NEW_CACHE_PATH,
-  legacyCachePath = LEGACY_CACHE_PATH,
-  oldCachePath = OLD_CACHE_PATH,
+  cachePath = CACHE_PATH,
   ttlMs = DEFAULT_CACHE_TTL_MS,
   timeoutMs = BUILD_FETCH_TIMEOUT_MS,
   fetchFn = globalThis.fetch,
@@ -88,60 +70,33 @@ export async function prefetchMetadata({
   console.log(`[Prefetch] Found ${allLinks.size} unique links.`);
 
   // 1. Load existing cache
-  const cache = loadExistingCache(cachePath, legacyCachePath, oldCachePath);
+  const cache = loadExistingCache(cachePath);
 
-  // 2. Resolve missing or expired metadata
-  let updatedCount = 0;
-  let failedCount = 0;
+  // 2. Resolve missing or expired metadata, one link at a time
+  const { updatedCount, failures } = await refreshMetadataCache(allLinks, cache, {
+    sequential: true,
+    timeoutMs,
+    ttlMs,
+    fetchFn,
+    now,
+  });
 
-  for (const url of allLinks) {
-    const cachedData = cache[url];
-    const expired = isMetadataExpired(cachedData, now(), ttlMs);
-
-    if (!cachedData || expired) {
-      if (expired && cachedData) {
-        console.log(`[Prefetch] Cache expired: Refetching metadata for ${url}`);
-      } else {
-        console.log(`[Prefetch] Cache miss: Fetching metadata for ${url}`);
-      }
-
-      const resolution = await resolveMetadataEntry(url, cachedData, {
-        timeoutMs,
-        ttlMs,
-        fetchFn,
-        now,
-      });
-
-      switch (resolution.kind) {
-        case "cached":
-          break;
-        case "refreshed":
-          cache[url] = resolution.metadata;
-          updatedCount++;
-          break;
-        case "stale":
-        case "failed":
-          failedCount++;
-          console.error(
-            `[Prefetch] Failed to fetch metadata for ${url}:`,
-            resolution.failure.error,
-          );
-          break;
-      }
-    }
+  for (const { url, error } of failures) {
+    console.error(`[Prefetch] Failed to fetch metadata for ${url}:`, error);
   }
-
   console.log(`[Prefetch] Completed. ${updatedCount} links updated.`);
 
   // 3. Save new cache
-  const cacheDir = path.dirname(cachePath);
-  if (!fs.existsSync(cacheDir)) {
-    fs.mkdirSync(cacheDir, { recursive: true });
-  }
+  fs.mkdirSync(path.dirname(cachePath), { recursive: true });
   fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2), "utf8");
   console.log(`[Prefetch] Cache successfully saved to ${cachePath}`);
 
-  return { cache, updatedCount, failedCount, totalLinks: allLinks.size };
+  return {
+    cache,
+    updatedCount,
+    failedCount: failures.length,
+    totalLinks: allLinks.size,
+  };
 }
 
 const isDirectExecution = (() => {
