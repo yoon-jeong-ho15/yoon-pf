@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import WorksGallery from "@/components/works/works-gallery";
-import WebProjects from "@/components/works/web-projects";
-import { WORK_CATEGORIES, getWorksByCategory, isWebWork } from "@/data/works";
+import WorksBento from "@/components/works/works-bento";
+import { WORK_CATEGORIES, getWorksByCategory } from "@/data/works";
 
 type Props = { params: Promise<{ category: string }> };
 
@@ -29,16 +28,9 @@ export default async function WorkCategoryPage({ params }: Props) {
   const works = getWorksByCategory(category.slug);
 
   return (
-    <section className="flex flex-col gap-6" aria-labelledby="category-title">
-      <div className="flex flex-col gap-2">
-        <h2 id="category-title" className="text-xl font-bold">{category.title}</h2>
-        <p className="text-sm text-text-secondary">{category.description}</p>
-      </div>
-      {category.slug === "web" ? (
-        <WebProjects projects={works.filter(isWebWork)} />
-      ) : (
-        <WorksGallery works={works} />
-      )}
+    <section aria-labelledby="category-title">
+      <h2 id="category-title" className="sr-only">{category.title}</h2>
+      <WorksBento works={works} />
     </section>
   );
 }

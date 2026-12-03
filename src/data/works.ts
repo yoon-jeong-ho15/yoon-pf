@@ -11,6 +11,9 @@ export const WORK_CATEGORIES = [
   },
 ] as const;
 
+/** DOM id of the works page container; work windows can be dragged anywhere inside it. */
+export const WORKS_BOUNDARY_ID = "works-page";
+
 export type WorkCategory = (typeof WORK_CATEGORIES)[number]["slug"];
 
 interface WorkBase {
@@ -31,6 +34,20 @@ export type WorkItem = WebWorkItem | (WorkBase & {
 });
 
 export const WORKS: WorkItem[] = [
+  // Display order: the bento grid alternates wide/narrow cards, so mix web and image works.
+  {
+    category: "web",
+    title: "NPS Today",
+    image: "/works/web/nps-today-thumbnail.png",
+    description: "국민연금의 코스피 순매수·순매도 동향을 날짜와 기업별로 살펴보는 데이터 대시보드입니다.",
+    features: [
+      "연속 순매수·순매도 종목과 누적 거래 트렌드 탐색",
+      "캘린더와 히트맵으로 일별 거래 흐름 확인",
+      "기업별 일별 매매와 30거래일 누적 추이 분석",
+      "종목명과 종목 코드로 관심 기업 검색",
+    ],
+    url: "https://nps.yoonjeongho.com",
+  },
   {
     category: "image",
     title: "또도가스",
@@ -55,19 +72,6 @@ export const WORKS: WorkItem[] = [
       "게스트 모드의 브라우저 저장과 Google 로그인 지원",
     ],
     url: "https://fc.yoonjeongho.com",
-  },
-  {
-    category: "web",
-    title: "NPS Today",
-    image: "/works/web/nps-today-thumbnail.png",
-    description: "국민연금의 코스피 순매수·순매도 동향을 날짜와 기업별로 살펴보는 데이터 대시보드입니다.",
-    features: [
-      "연속 순매수·순매도 종목과 누적 거래 트렌드 탐색",
-      "캘린더와 히트맵으로 일별 거래 흐름 확인",
-      "기업별 일별 매매와 30거래일 누적 추이 분석",
-      "종목명과 종목 코드로 관심 기업 검색",
-    ],
-    url: "https://nps.yoonjeongho.com",
   },
 ];
 
