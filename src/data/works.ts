@@ -11,9 +11,6 @@ export const WORK_CATEGORIES = [
   },
 ] as const;
 
-/** DOM id of the works page container; work windows can be dragged anywhere inside it. */
-export const WORKS_BOUNDARY_ID = "works-page";
-
 export type WorkCategory = (typeof WORK_CATEGORIES)[number]["slug"];
 
 interface WorkBase {

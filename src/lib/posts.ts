@@ -48,6 +48,21 @@ export async function getPosts(
   return collectPosts(await getCategoryTree(section, rootPath));
 }
 
+/** Every post with its markdown body, for list views that preview content. */
+export async function getPostEntries(
+  section: ContentSection,
+  rootPath?: string,
+): Promise<{ meta: PostMeta; body: string }[]> {
+  const posts = await getPosts(section, rootPath);
+  const entries = await Promise.all(
+    posts.map(async (meta) => ({
+      meta,
+      body: (await readPostBody(section, meta.slug, rootPath)) ?? "",
+    })),
+  );
+  return entries;
+}
+
 /** Sort comparator: most recent `date` first. */
 export function compareByNewest(a: PostMeta, b: PostMeta): number {
   return b.frontmatter.date.localeCompare(a.frontmatter.date);

@@ -1,23 +1,31 @@
-import PostCard from "@/components/(markdown)/post-card";
-import { compareByNewest, getPosts } from "@/lib/posts";
+import PostTimeline, { type TimelineEntry } from "@/components/(markdown)/post-timeline";
+import { getPostExcerpt } from "@/lib/excerpt";
+import { getPostInfo } from "@/lib/post-info";
+import { compareByNewest, getPostEntries } from "@/lib/posts";
+
+export const metadata = {
+  title: "Blogs | 윤정호",
+  description: "짧은 생각과 기록",
+};
 
 export default async function Page() {
-  const posts = (await getPosts("blogs")).sort(compareByNewest);
+  const entries = (await getPostEntries("blogs")).sort((a, b) => compareByNewest(a.meta, b.meta));
 
-  return (
-    <div className="flex-1 flex flex-col items-start min-h-screen p-4">
-      <div className="bg-surface border border-default w-full p-2">
-        <h1 className="w-fit border-b border-default">Recent Post</h1>
-        <div className="flex flex-col sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 p-4 gap-4">
-          {posts.map((post) => (
-            <PostCard
-              key={post.slug.join("/")}
-              post={post}
-              href={`/blogs/${post.slug.join("/")}`}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  const timeline: TimelineEntry[] = entries.map(({ meta, body }) => {
+    const { frontmatter, slug } = meta;
+    const { paragraphs, isComplete } = getPostExcerpt(body);
+    return {
+      href: `/blogs/${slug.join("/")}`,
+      category: slug[0],
+      file: slug[slug.length - 1],
+      title: frontmatter.title,
+      date: frontmatter.date,
+      tags: frontmatter.tags ?? [],
+      ...getPostInfo(frontmatter),
+      paragraphs,
+      isComplete,
+    };
+  });
+
+  return <PostTimeline entries={timeline} />;
 }

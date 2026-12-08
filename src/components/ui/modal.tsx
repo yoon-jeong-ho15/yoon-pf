@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useRef, useId, useCallback } from "react";
+import React, { createContext, useContext, useState, useLayoutEffect, useRef, useId, useCallback } from "react";
 import { cn } from "@/lib/utils";
 
 interface ModalContextType {
@@ -84,21 +84,28 @@ interface ModalDialogProps extends React.AriaAttributes {
   children: React.ReactNode;
   className?: string;
   bodyClassName?: string;
+  /** Plays the default fade/zoom entrance. Turn off when the caller animates the panel itself. */
+  animate?: boolean;
+  /** Inline style for the dialog panel, e.g. a `viewTransitionName`. */
+  panelStyle?: React.CSSProperties;
 }
 
 // Native modal dialogs make the background inert, contain keyboard focus,
-// and restore focus to the opener when closed.
+// and restore focus to the opener when closed. The dialog opens in a layout effect so callers can
+// open it inside a synchronous update, such as a View Transition callback.
 export function ModalDialog({
   isOpen,
   onClose,
   children,
   className = "max-w-lg max-h-[90vh] border-muted",
   bodyClassName = "p-6",
+  animate = true,
+  panelStyle,
   ...ariaProps
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!isOpen || !dialog) return;
 
@@ -126,8 +133,10 @@ export function ModalDialog({
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <div
+        style={panelStyle}
         className={cn(
-          "relative bg-surface rounded-lg shadow-xl border w-full flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200",
+          "relative bg-surface rounded-lg shadow-xl border w-full flex flex-col overflow-hidden",
+          animate && "animate-in fade-in zoom-in-95 duration-200",
           className,
         )}
       >
