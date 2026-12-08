@@ -18,11 +18,6 @@ export default function BackTrafficLights() {
   };
 
   return (
-    <TrafficLights
-      onClose={goBack}
-      closeLabel="뒤로 가기"
-      closeIcon={ChevronLeftIcon}
-      hintClose
-    />
+    <TrafficLights onClose={goBack} closeLabel="뒤로 가기" closeIcon={ChevronLeftIcon} />
   );
 }

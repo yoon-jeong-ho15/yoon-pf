@@ -15,8 +15,6 @@ interface TrafficLightsProps {
   expandLabel?: string;
   /** Icon shown on the red button while hovered or focused. */
   closeIcon?: IconComponent;
-  /** Ring the red button twice on mount to hint that it is clickable. */
-  hintClose?: boolean;
   size?: "sm" | "md";
 }
 
@@ -30,14 +28,12 @@ function LightButton({
   label,
   onPress,
   icon: Icon,
-  hint = false,
   size,
 }: {
   color: string;
   label: string;
   onPress?: () => void;
   icon: IconComponent;
-  hint?: boolean;
   size: "sm" | "md";
 }) {
   return (
@@ -50,9 +46,8 @@ function LightButton({
       onDoubleClick={stopPropagation}
       style={{ backgroundColor: color }}
       className={cn(
-        "group/light flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 transition-transform hover:scale-125 focus-visible:scale-125 active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+        "group/light flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
         SIZE_CLASS[size],
-        hint && "animate-hint-ring",
       )}
     >
       <Icon
@@ -74,7 +69,6 @@ export function TrafficLights({
   closeLabel = "닫기",
   expandLabel = "확대",
   closeIcon = XMarkIcon,
-  hintClose = false,
   size = "sm",
 }: TrafficLightsProps) {
   return (
@@ -84,7 +78,6 @@ export function TrafficLights({
         label={closeLabel}
         onPress={onClose}
         icon={closeIcon}
-        hint={hintClose}
         size={size}
       />
       <span
