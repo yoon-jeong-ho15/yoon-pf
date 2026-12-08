@@ -19,8 +19,3 @@ export function getPostInfo(frontmatter: PostFrontmatter): PostInfo {
       : "";
   return { byline, rating };
 }
-
-/** "2026-12-06" → "2026.12" (month group key). */
-export function toMonthKey(date: string): string {
-  return date.slice(0, 7).replace("-", ".");
-}

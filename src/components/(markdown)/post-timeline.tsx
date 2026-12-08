@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { ArrowRightIcon } from "@heroicons/react/24/outline";
+import PostWindow from "@/components/(markdown)/post-window";
+import { TerminalPrompt } from "@/components/ui/terminal";
+import { flagClassName } from "@/components/ui/window-chrome";
 
 export type TimelineEntry = {
   href: string;
+  category: string;
+  file: string;
   title: string;
   date: string;
-  month: string;
   tags: string[];
   byline: string;
   rating: string;
@@ -16,126 +20,101 @@ export type TimelineEntry = {
   isComplete: boolean;
 };
 
-const pill =
-  "rounded-full px-2.5 py-0.5 text-xs transition-colors";
-
 export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) {
-  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>(null);
 
-  const tags = useMemo(
-    () => [...new Set(entries.flatMap((entry) => entry.tags))].sort(),
-    [entries],
-  );
-  const visible = activeTag
-    ? entries.filter((entry) => entry.tags.includes(activeTag))
-    : entries;
-
-  const groups: { month: string; items: TimelineEntry[] }[] = [];
-  for (const entry of visible) {
-    const last = groups[groups.length - 1];
-    if (last?.month === entry.month) last.items.push(entry);
-    else groups.push({ month: entry.month, items: [entry] });
-  }
+  const categories = [...new Set(entries.map((entry) => entry.category))];
+  const flags = [
+    { key: null, label: "--all", count: entries.length },
+    ...categories.map((category) => ({
+      key: category,
+      label: `--${category}`,
+      count: entries.filter((entry) => entry.category === category).length,
+    })),
+  ];
+  const visible = active ? entries.filter((entry) => entry.category === active) : entries;
 
   return (
-    <div className="flex flex-col gap-10">
-      {tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5" aria-label="태그 필터">
-          {[null, ...tags].map((tag) => (
-            <button
-              key={tag ?? "all"}
-              type="button"
-              aria-pressed={activeTag === tag}
-              onClick={() => setActiveTag(tag)}
-              className={cn(
-                pill,
-                activeTag === tag
-                  ? "bg-foreground text-surface"
-                  : "bg-tag-bg text-text-secondary hover:bg-hover-bg",
-              )}
-            >
-              {tag ? `#${tag}` : "all"}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {groups.length === 0 && (
-        <p className="text-sm text-text-muted">아직 올린 글이 없어요.</p>
-      )}
-
-      {groups.map(({ month, items }) => (
-        <section key={month} className="flex flex-col gap-6">
-          <h2 className="font-mono text-xs tracking-widest text-text-muted flex items-center gap-3">
-            {month}
-            <span className="h-px flex-1 bg-muted" />
-          </h2>
-          <ol className="flex flex-col">
-            {items.map((entry) => (
-              <li
-                key={entry.href}
-                className="group grid gap-1 sm:gap-6 sm:grid-cols-[4.5rem_1fr] py-5 border-b border-muted/60 last:border-b-0"
+    <>
+      <header className="flex flex-col gap-4 border-b border-default pb-5">
+        <h1 className="sr-only">Blogs</h1>
+        <TerminalPrompt
+          command={active ? `ls ./blogs/${active}` : "ls ./blogs"}
+          result={`${visible.length} posts`}
+        />
+        <nav aria-label="글 분류" className="flex flex-wrap gap-2">
+          {flags.map((flag) => {
+            const isActive = flag.key === active;
+            return (
+              <button
+                key={flag.label}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActive(flag.key)}
+                className={flagClassName(isActive)}
               >
-                <time className="font-mono text-xs text-text-muted tabular-nums sm:pt-1.5">
-                  {entry.date.slice(5).replace("-", ".")}
-                </time>
-                <article className="flex flex-col gap-2 min-w-0">
-                  <div className="flex items-baseline gap-x-3 gap-y-1 flex-wrap">
-                    <h3 className="text-lg font-semibold tracking-tight">
-                      <Link
-                        href={entry.href}
-                        className="underline-offset-4 decoration-muted group-hover:underline"
-                      >
-                        {entry.title}
-                      </Link>
-                    </h3>
-                    {(entry.byline || entry.rating) && (
-                      <span className="text-xs text-text-muted">
-                        {entry.byline}
-                        {entry.rating && (
-                          <span className="ml-2 text-amber-600 dark:text-amber-400">
-                            {entry.rating}
-                          </span>
-                        )}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-[0.95rem] leading-7 text-text-secondary flex flex-col gap-2">
-                    {entry.paragraphs.map((paragraph, i) => (
-                      <p key={i} className="whitespace-pre-line">
-                        {paragraph}
-                      </p>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    {!entry.isComplete && (
-                      <Link
-                        href={entry.href}
-                        className="mr-1 text-xs font-medium text-foreground underline underline-offset-4 decoration-muted hover:decoration-foreground"
-                      >
-                        더 보기
-                      </Link>
-                    )}
-                    {entry.tags.map((tag) => (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => setActiveTag(tag)}
-                        className={cn(
-                          pill,
-                          "bg-tag-bg text-text-muted hover:text-foreground",
-                        )}
-                      >
-                        #{tag}
-                      </button>
-                    ))}
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
-    </div>
+                {flag.label}
+                <span className={isActive ? "ml-2 text-xs opacity-70" : "ml-2 text-xs text-text-muted"}>
+                  {flag.count}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      {visible.length === 0 && <p className="text-sm text-text-muted">아직 올린 글이 없어요.</p>}
+
+      <ol className="flex flex-col gap-6">
+        {visible.map((entry) => (
+          <li key={entry.href}>
+            <PostWindow title={`${entry.file}.md`} meta={entry.date}>
+              <article className="flex flex-col gap-3 p-4 md:p-5">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h2 className="text-lg font-bold">
+                    <Link href={entry.href} className="underline-offset-4 hover:underline">
+                      {entry.title}
+                    </Link>
+                  </h2>
+                  {(entry.byline || entry.rating) && (
+                    <span className="text-xs text-text-muted">
+                      {entry.byline}
+                      {entry.rating && <span className="ml-2 text-text-secondary">{entry.rating}</span>}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2 text-sm leading-relaxed text-text-secondary">
+                  {entry.paragraphs.map((paragraph, i) => (
+                    <p key={i} className="whitespace-pre-line">
+                      {i === 0 && (
+                        <span aria-hidden="true" className="text-text-muted">
+                          &gt;{" "}
+                        </span>
+                      )}
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </article>
+              <div className="flex items-center justify-between gap-3 border-t border-muted px-4 py-2.5 text-xs text-text-muted md:px-5">
+                <span className="flex flex-wrap gap-x-3 gap-y-1">
+                  <span className="uppercase">{entry.category}</span>
+                  {entry.tags.map((tag) => (
+                    <span key={tag}>#{tag}</span>
+                  ))}
+                </span>
+                <Link href={entry.href} className="group flex shrink-0 items-center gap-1 text-badge-text">
+                  {entry.isComplete ? "open" : "read more"}
+                  <ArrowRightIcon
+                    aria-hidden="true"
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+                  />
+                </Link>
+              </div>
+            </PostWindow>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }

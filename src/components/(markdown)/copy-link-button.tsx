@@ -15,7 +15,7 @@ export default function CopyLinkButton() {
     <button
       type="button"
       onClick={copy}
-      className="text-xs text-text-muted hover:underline"
+      className="hover:text-foreground"
     >
       {copied ? "복사됨" : "링크 복사"}
     </button>

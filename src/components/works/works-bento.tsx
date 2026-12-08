@@ -7,6 +7,7 @@ import { DraggableCard } from "@/components/ui/draggable-card";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { WORKS_BOUNDARY_ID, isWebWork, type WebWorkItem, type WorkItem } from "@/data/works";
 import { getDisplayHost } from "@/lib/url";
+import { TrafficLights } from "@/components/ui/window-chrome";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,17 +27,6 @@ function getSpanClass(index: number, total: number) {
   return ROW_SPANS[row % ROW_SPANS.length][index % 2];
 }
 
-
-/** Red / yellow / green window controls, matching the about page's macOS cards. */
-function TrafficLights() {
-  return (
-    <div aria-hidden="true" className="flex shrink-0 gap-1.5">
-      <span className="size-3 rounded-full border border-black/10 bg-[#ff5f56]" />
-      <span className="size-3 rounded-full border border-black/10 bg-[#ffbd2e]" />
-      <span className="size-3 rounded-full border border-black/10 bg-[#27c93f]" />
-    </div>
-  );
-}
 
 /**
  * A draggable macOS-style window that fills one bento cell. Dragging starts from the title

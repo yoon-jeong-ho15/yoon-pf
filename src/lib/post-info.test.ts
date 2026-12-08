@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { getPostInfo, toMonthKey } from "./post-info";
+import { getPostInfo } from "./post-info";
 
 test("builds byline and rating from review extras", () => {
   expect(
@@ -9,10 +9,6 @@ test("builds byline and rating from review extras", () => {
 
 test("is empty without extras", () => {
   expect(getPostInfo({ title: "t", date: "2026-01-01" })).toEqual({ byline: "", rating: "" });
-});
-
-test("formats a month key", () => {
-  expect(toMonthKey("2026-12-06")).toBe("2026.12");
 });
 
 test("uses platform for games", () => {
