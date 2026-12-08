@@ -1,23 +1,43 @@
-import PostCard from "@/components/(markdown)/post-card";
-import { compareByNewest, getPosts } from "@/lib/posts";
+import PostTimeline, {
+  type TimelineEntry,
+} from "@/components/(markdown)/post-timeline";
+import { getPostExcerpt } from "@/lib/excerpt";
+import { getPostInfo, toMonthKey } from "@/lib/post-info";
+import { compareByNewest, getPostEntries } from "@/lib/posts";
+
+export const metadata = {
+  title: "Blogs | 윤정호",
+  description: "짧은 생각과 기록",
+};
 
 export default async function Page() {
-  const posts = (await getPosts("blogs")).sort(compareByNewest);
+  const entries = (await getPostEntries("blogs")).sort((a, b) =>
+    compareByNewest(a.meta, b.meta),
+  );
+
+  const timeline: TimelineEntry[] = entries.map(({ meta, body }) => {
+    const { frontmatter } = meta;
+    const { paragraphs, isComplete } = getPostExcerpt(body);
+    return {
+      href: `/blogs/${meta.slug.join("/")}`,
+      title: frontmatter.title,
+      date: frontmatter.date,
+      month: toMonthKey(frontmatter.date),
+      tags: frontmatter.tags ?? [],
+      ...getPostInfo(frontmatter),
+      paragraphs,
+      isComplete,
+    };
+  });
 
   return (
-    <div className="flex-1 flex flex-col items-start min-h-screen p-4">
-      <div className="bg-surface border border-default w-full p-2">
-        <h1 className="w-fit border-b border-default">Recent Post</h1>
-        <div className="flex flex-col sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 p-4 gap-4">
-          {posts.map((post) => (
-            <PostCard
-              key={post.slug.join("/")}
-              post={post}
-              href={`/blogs/${post.slug.join("/")}`}
-            />
-          ))}
-        </div>
-      </div>
+    <div className="flex-1 flex flex-col items-center min-h-screen p-4">
+      <main className="w-full max-w-2xl bg-surface border border-default p-6 sm:p-8 flex flex-col gap-8">
+        <h1 className="font-mono text-sm text-text-muted">
+          $ ls -t blogs <span className="text-text-secondary">({timeline.length})</span>
+        </h1>
+        <PostTimeline entries={timeline} />
+      </main>
     </div>
   );
 }
