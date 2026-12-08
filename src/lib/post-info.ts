@@ -1,7 +1,7 @@
 import type { PostFrontmatter } from "@/types";
 
 export type PostInfo = {
-  /** e.g. "셀린 송 · 2023" — whichever of director/year exist. */
+  /** e.g. "셀린 송 · 2023" — whichever of director/platform/year exist. */
   byline: string;
   /** e.g. "★ 4.5"; empty when the post has no rating. */
   rating: string;
@@ -10,7 +10,7 @@ export type PostInfo = {
 /** Pulls the optional review-style extras (director, year, rating) out of frontmatter. */
 export function getPostInfo(frontmatter: PostFrontmatter): PostInfo {
   const extra = frontmatter as PostFrontmatter & Record<string, unknown>;
-  const byline = [extra.director, extra.year]
+  const byline = [extra.director, extra.platform, extra.year]
     .filter((v) => typeof v === "string" || typeof v === "number")
     .join(" · ");
   const rating =
