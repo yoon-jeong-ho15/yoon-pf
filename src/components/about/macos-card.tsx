@@ -2,6 +2,7 @@
 
 import React from "react";
 import { DraggableCard } from "@/components/ui/draggable-card";
+import { TrafficLights } from "@/components/ui/traffic-lights";
 import { cn } from "@/lib/utils";
 
 interface MacosCardProps {
@@ -32,10 +33,8 @@ export function MacosCard({
         {/* 3. macOS Title Bar: Uses DraggableCard.Handle subcomponent to listen for pointer events and initiate dragging */}
         <DraggableCard.Handle className="bg-layout-bg border-b border-default px-4 py-2.5 flex items-center relative">
 
-          <div className="flex gap-1.5 absolute left-4">
-            <span className="w-3.5 h-3.5 rounded-full bg-[#ff5f56] border border-black/10" />
-            <span className="w-3.5 h-3.5 rounded-full bg-[#ffbd2e] border border-black/10" />
-            <span className="w-3.5 h-3.5 rounded-full bg-[#27c93f] border border-black/10" />
+          <div className="absolute left-4">
+            <TrafficLights size="md" />
           </div>
 
           <h1 className="text-sm font-bold w-full text-center pl-14 pr-14 truncate text-text-secondary">

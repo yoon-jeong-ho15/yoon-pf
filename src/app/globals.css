@@ -368,3 +368,14 @@ body {
     }
   }
 }
+/* View transition between a work card and its detail window (see lib/view-transition.ts). */
+::view-transition-group(work-window) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(work-window),
+::view-transition-new(work-window) {
+  height: 100%;
+  object-fit: cover;
+}

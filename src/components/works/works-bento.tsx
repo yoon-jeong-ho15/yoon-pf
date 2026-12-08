@@ -1,13 +1,17 @@
 "use client";
 
-import { useId, useState } from "react";
-import { ArrowUpRightIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { useId, useRef, useState, type Ref } from "react";
+import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import { ModalDialog } from "@/components/ui/modal";
-import { DraggableCard } from "@/components/ui/draggable-card";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
-import { WORKS_BOUNDARY_ID, isWebWork, type WebWorkItem, type WorkItem } from "@/data/works";
+import { isWebWork, type WebWorkItem, type WorkItem } from "@/data/works";
 import { getDisplayHost } from "@/lib/url";
+import { TrafficLights } from "@/components/ui/traffic-lights";
+import { runViewTransition } from "@/lib/view-transition";
 import { cn } from "@/lib/utils";
+
+/** Shared by the clicked card and the detail window so the browser morphs one into the other. */
+const WORK_TRANSITION_NAME = "work-window";
 
 /**
  * Column spans (out of 12) for each pair of cards, alternating per row so the grid reads as a
@@ -27,45 +31,40 @@ function getSpanClass(index: number, total: number) {
 }
 
 
-/** Red / yellow / green window controls, matching the about page's macOS cards. */
-function TrafficLights() {
-  return (
-    <div aria-hidden="true" className="flex shrink-0 gap-1.5">
-      <span className="size-3 rounded-full border border-black/10 bg-[#ff5f56]" />
-      <span className="size-3 rounded-full border border-black/10 bg-[#ffbd2e]" />
-      <span className="size-3 rounded-full border border-black/10 bg-[#27c93f]" />
-    </div>
-  );
-}
-
 /**
- * A draggable macOS-style window that fills one bento cell. Dragging starts from the title
- * bar; double-clicking it snaps the window back into its cell.
+ * A macOS-style window that fills one bento cell. Its green button opens the work, the same as
+ * clicking the card body.
  */
 function WorkWindow({
   title,
   meta,
   className,
+  onExpand,
+  expandLabel,
+  windowRef,
   children,
 }: {
+  windowRef?: Ref<HTMLDivElement>;
   title: string;
   meta?: string;
   className: string;
+  onExpand: () => void;
+  expandLabel: string;
   children: React.ReactNode;
 }) {
   return (
-    <DraggableCard containerSelector={`#${WORKS_BOUNDARY_ID}`} className={cn("h-full", className)}>
+    <div ref={windowRef} className={cn("h-full", className)}>
       <div className="group flex h-full flex-col overflow-hidden rounded-lg border border-default bg-surface shadow-md transition-shadow hover:shadow-lg">
-        <DraggableCard.Handle className="flex items-center gap-3 border-b border-default bg-layout-bg px-3 py-2">
-          <TrafficLights />
+        <div className="flex items-center gap-3 border-b border-default bg-layout-bg px-3 py-2">
+          <TrafficLights onExpand={onExpand} expandLabel={expandLabel} />
           <span className="min-w-0 flex-1 truncate text-center text-sm font-bold text-text-secondary">
             {title}
           </span>
           <span className="w-[54px] shrink-0 text-right text-xs text-text-muted">{meta}</span>
-        </DraggableCard.Handle>
+        </div>
         {children}
       </div>
-    </DraggableCard>
+    </div>
   );
 }
 
@@ -76,7 +75,13 @@ function WebCard({ work, className }: { work: WebWorkItem; className: string }) 
   const host = getDisplayHost(work.url);
 
   return (
-    <WorkWindow title={host} meta="WEB" className={className}>
+    <WorkWindow
+      title={host}
+      meta="WEB"
+      className={className}
+      onExpand={() => window.open(work.url, "_blank", "noopener,noreferrer")}
+      expandLabel={`${work.title} 사이트 방문 (새 탭)`}
+    >
       <a
         href={work.url}
         target="_blank"
@@ -122,13 +127,25 @@ function ImageCard({
 }: {
   work: WorkItem;
   className: string;
-  onSelect: () => void;
+  onSelect: (origin: HTMLElement) => void;
 }) {
+  const windowRef = useRef<HTMLDivElement>(null);
+  const select = () => {
+    if (windowRef.current) onSelect(windowRef.current);
+  };
+
   return (
-    <WorkWindow title={`${work.title}.png`} meta={work.year} className={className}>
+    <WorkWindow
+      windowRef={windowRef}
+      title={`${work.title}.png`}
+      meta={work.year}
+      className={className}
+      onExpand={select}
+      expandLabel={`${work.title} 자세히 보기`}
+    >
       <button
         type="button"
-        onClick={onSelect}
+        onClick={select}
         aria-label={`${work.title} 크게 보기`}
         className={cn("flex flex-1 cursor-zoom-in flex-col min-h-0 text-left", bodyFocusClassName)}
       >
@@ -161,26 +178,22 @@ function WorkDetailModal({ work, onClose }: { work: WorkItem | null; onClose: ()
       isOpen={work !== null}
       onClose={onClose}
       aria-labelledby={titleId}
-      className="max-w-5xl max-h-[92vh] border-default"
+      animate={false}
+      panelStyle={work ? { viewTransitionName: WORK_TRANSITION_NAME } : undefined}
+      className="max-w-5xl max-h-[92vh] border-default shadow-md"
       bodyClassName="p-0 flex flex-col items-center w-full"
     >
       {work && (
         <>
-          <div className="w-full flex items-center justify-between px-4 py-3 border-b border-default bg-layout-bg/50">
-            <div className="flex items-baseline gap-2.5 truncate">
-              <h2 id={titleId} className="font-bold text-base md:text-lg truncate">
-                {work.title}
-              </h2>
-              {work.year && <span className="text-xs text-muted font-mono">{work.year}</span>}
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1 rounded text-muted hover:text-foreground hover:bg-surface transition-colors cursor-pointer"
-              aria-label="닫기"
+          <div className="flex w-full items-center gap-3 border-b border-default bg-layout-bg px-3 py-2">
+            <TrafficLights onClose={onClose} closeLabel="닫기" />
+            <h2
+              id={titleId}
+              className="min-w-0 flex-1 truncate text-center text-sm font-bold text-text-secondary"
             >
-              <XMarkIcon className="size-6" />
-            </button>
+              {work.title}.png
+            </h2>
+            <span className="w-[54px] shrink-0 text-right text-xs text-text-muted">{work.year}</span>
           </div>
 
           {/* Clicking the backdrop around the enlarged image closes the modal. */}
@@ -207,6 +220,31 @@ function WorkDetailModal({ work, onClose }: { work: WorkItem | null; onClose: ()
 
 export default function WorksBento({ works }: { works: WorkItem[] }) {
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
+  const originRef = useRef<HTMLElement | null>(null);
+
+  // The clicked card and the detail window take turns holding the transition name, so the card
+  // visibly grows into the window on open and shrinks back into its cell on close.
+  const openWork = (work: WorkItem, origin: HTMLElement) => {
+    originRef.current = origin;
+    origin.style.viewTransitionName = WORK_TRANSITION_NAME;
+    runViewTransition(() => {
+      origin.style.viewTransitionName = "";
+      setSelectedWork(work);
+    });
+  };
+
+  const closeWork = () => {
+    const origin = originRef.current;
+    runViewTransition(
+      () => {
+        setSelectedWork(null);
+        if (origin) origin.style.viewTransitionName = WORK_TRANSITION_NAME;
+      },
+      () => {
+        if (origin) origin.style.viewTransitionName = "";
+      },
+    );
+  };
 
   if (works.length === 0) {
     return <p className="py-20 text-center text-text-muted">등록된 작업물이 없습니다.</p>;
@@ -224,12 +262,12 @@ export default function WorksBento({ works }: { works: WorkItem[] }) {
               key={work.image}
               work={work}
               className={className}
-              onSelect={() => setSelectedWork(work)}
+              onSelect={(origin) => openWork(work, origin)}
             />
           );
         })}
       </div>
-      <WorkDetailModal work={selectedWork} onClose={() => setSelectedWork(null)} />
+      <WorkDetailModal work={selectedWork} onClose={closeWork} />
     </>
   );
 }
