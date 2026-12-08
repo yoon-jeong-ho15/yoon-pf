@@ -31,11 +31,16 @@ export default async function Page() {
   });
 
   return (
-    <div className="flex-1 flex flex-col items-center min-h-screen p-4">
-      <main className="w-full max-w-4xl bg-surface border border-default p-6 sm:p-8 flex flex-col gap-8">
-        <h1 className="font-mono text-sm text-text-muted">
-          $ ls -t blogs <span className="text-text-secondary">({timeline.length})</span>
-        </h1>
+    <div className="flex-1 flex flex-col items-center p-4 sm:py-10 mb-16">
+      <main className="w-full max-w-4xl bg-surface border border-muted rounded-xl shadow-sm p-6 sm:p-12 flex flex-col gap-10">
+        <header className="flex flex-col gap-2">
+          <h1 className="font-mono text-2xl font-semibold tracking-tight">
+            blogs
+          </h1>
+          <p className="text-sm text-text-muted">
+            짧은 생각과 기록 · {timeline.length}개의 글
+          </p>
+        </header>
         <PostTimeline entries={timeline} />
       </main>
     </div>
