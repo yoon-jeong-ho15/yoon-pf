@@ -328,6 +328,28 @@ body {
     animation: blink 0.8s infinite;
   }
 
+  /* One-off hint ring: expands and fades twice, then stops so it never distracts from reading. */
+  @keyframes hintRing {
+    0% {
+      box-shadow: 0 0 0 0 rgb(255 95 86 / 0.7);
+    }
+
+    70%,
+    100% {
+      box-shadow: 0 0 0 7px rgb(255 95 86 / 0);
+    }
+  }
+
+  .animate-hint-ring {
+    animation: hintRing 1.2s ease-out 0.8s 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-hint-ring {
+      animation: none;
+    }
+  }
+
   .text-slide-container:hover .animate-text-slide {
     animation: textSlide 8s linear infinite;
   }
