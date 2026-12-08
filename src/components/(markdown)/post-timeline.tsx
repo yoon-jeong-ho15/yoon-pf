@@ -63,13 +63,18 @@ export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) 
         </nav>
       </header>
 
-      {visible.length === 0 && <p className="text-sm text-text-muted">아직 올린 글이 없어요.</p>}
-
-      <ol className="flex flex-col gap-6">
-        {visible.map((entry) => (
-          <li key={entry.href}>
-            <PostWindow title={`${entry.file}.md`} meta={entry.date}>
-              <article className="flex flex-col gap-3 p-4 md:p-5">
+      <PostWindow title={active ? `blogs/${active}` : "blogs"} meta={`${visible.length} posts`}>
+        {visible.length === 0 && (
+          <p className="p-5 text-sm text-text-muted">아직 올린 글이 없어요.</p>
+        )}
+        <ol className="divide-y divide-muted">
+          {visible.map((entry) => (
+            <li key={entry.href}>
+              <article className="flex flex-col gap-3 px-4 py-5 md:px-6">
+                <div className="flex items-center justify-between gap-3 text-xs text-text-muted">
+                  <span className="truncate">{entry.file}.md</span>
+                  <time className="shrink-0 tabular-nums">{entry.date}</time>
+                </div>
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <h2 className="text-lg font-bold">
                     <Link href={entry.href} className="underline-offset-4 hover:underline">
@@ -95,26 +100,26 @@ export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) 
                     </p>
                   ))}
                 </div>
+                <div className="flex items-center justify-between gap-3 text-xs text-text-muted">
+                  <span className="flex flex-wrap gap-x-3 gap-y-1">
+                    <span className="uppercase">{entry.category}</span>
+                    {entry.tags.map((tag) => (
+                      <span key={tag}>#{tag}</span>
+                    ))}
+                  </span>
+                  <Link href={entry.href} className="group flex shrink-0 items-center gap-1 text-badge-text">
+                    {entry.isComplete ? "open" : "read more"}
+                    <ArrowRightIcon
+                      aria-hidden="true"
+                      className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+                    />
+                  </Link>
+                </div>
               </article>
-              <div className="flex items-center justify-between gap-3 border-t border-muted px-4 py-2.5 text-xs text-text-muted md:px-5">
-                <span className="flex flex-wrap gap-x-3 gap-y-1">
-                  <span className="uppercase">{entry.category}</span>
-                  {entry.tags.map((tag) => (
-                    <span key={tag}>#{tag}</span>
-                  ))}
-                </span>
-                <Link href={entry.href} className="group flex shrink-0 items-center gap-1 text-badge-text">
-                  {entry.isComplete ? "open" : "read more"}
-                  <ArrowRightIcon
-                    aria-hidden="true"
-                    className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
-                  />
-                </Link>
-              </div>
-            </PostWindow>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      </PostWindow>
     </>
   );
 }
