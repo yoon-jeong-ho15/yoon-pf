@@ -6,11 +6,14 @@ import { cn } from "@/lib/utils";
 export default function PostWindow({
   title,
   meta,
+  lights,
   children,
   className,
 }: {
   title: string;
   meta?: ReactNode;
+  /** Replaces the default decorative traffic lights. */
+  lights?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -22,7 +25,7 @@ export default function PostWindow({
       )}
     >
       <div className="flex items-center gap-3 border-b border-default bg-layout-bg px-3 py-2">
-        <TrafficLights />
+        {lights ?? <TrafficLights />}
         <span className="min-w-0 flex-1 truncate text-center text-sm font-bold text-text-secondary">
           {title}
         </span>

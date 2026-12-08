@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { PostMeta } from "@/types";
 import TopButton from "@/components/top-button";
 import CopyLinkButton from "@/components/(markdown)/copy-link-button";
+import BackTrafficLights from "@/components/(markdown)/back-traffic-lights";
 import PostHeader from "@/components/(markdown)/post-header";
 import PostWindow from "@/components/(markdown)/post-window";
 import { flagClassName } from "@/components/ui/window-chrome";
@@ -29,7 +30,11 @@ export default function PostContent({
     <>
       <PostHeader path={`./blogs/${slug.join("/")}.md`} date={frontmatter.date} />
 
-      <PostWindow title={`${slug[slug.length - 1]}.md`} meta={frontmatter.date}>
+      <PostWindow
+        title={`${slug[slug.length - 1]}.md`}
+        meta={frontmatter.date}
+        lights={<BackTrafficLights />}
+      >
         <div className="flex flex-col gap-6 p-5 md:p-8">
           <div className="flex flex-col gap-2">
             <h1 className="text-2xl font-bold md:text-3xl">{frontmatter.title}</h1>
