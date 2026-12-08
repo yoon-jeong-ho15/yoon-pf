@@ -24,7 +24,7 @@ export default function PostContent({
 
   return (
     <div className="flex-1 flex justify-center min-h-screen p-4 mb-16">
-      <main className="w-full max-w-xl bg-surface border border-default p-6 sm:p-8 flex flex-col gap-8">
+      <main className="w-full max-w-3xl bg-surface border border-default p-6 sm:p-8 flex flex-col gap-8">
         <Link href="/blogs" className="font-mono text-xs text-text-muted hover:underline">
           ← cd ..
         </Link>

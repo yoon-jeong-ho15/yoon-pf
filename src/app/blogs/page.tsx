@@ -32,7 +32,7 @@ export default async function Page() {
 
   return (
     <div className="flex-1 flex flex-col items-center min-h-screen p-4">
-      <main className="w-full max-w-2xl bg-surface border border-default p-6 sm:p-8 flex flex-col gap-8">
+      <main className="w-full max-w-4xl bg-surface border border-default p-6 sm:p-8 flex flex-col gap-8">
         <h1 className="font-mono text-sm text-text-muted">
           $ ls -t blogs <span className="text-text-secondary">({timeline.length})</span>
         </h1>
