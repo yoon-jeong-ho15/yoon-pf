@@ -3,11 +3,10 @@
 import { useId, useState } from "react";
 import { ArrowUpRightIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { ModalDialog } from "@/components/ui/modal";
-import { DraggableCard } from "@/components/ui/draggable-card";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
-import { WORKS_BOUNDARY_ID, isWebWork, type WebWorkItem, type WorkItem } from "@/data/works";
+import { isWebWork, type WebWorkItem, type WorkItem } from "@/data/works";
 import { getDisplayHost } from "@/lib/url";
-import { TrafficLights } from "@/components/ui/window-chrome";
+import { TrafficLights } from "@/components/ui/traffic-lights";
 import { cn } from "@/lib/utils";
 
 /**
@@ -29,33 +28,37 @@ function getSpanClass(index: number, total: number) {
 
 
 /**
- * A draggable macOS-style window that fills one bento cell. Dragging starts from the title
- * bar; double-clicking it snaps the window back into its cell.
+ * A macOS-style window that fills one bento cell. Its green button opens the work, the same as
+ * clicking the card body.
  */
 function WorkWindow({
   title,
   meta,
   className,
+  onExpand,
+  expandLabel,
   children,
 }: {
   title: string;
   meta?: string;
   className: string;
+  onExpand: () => void;
+  expandLabel: string;
   children: React.ReactNode;
 }) {
   return (
-    <DraggableCard containerSelector={`#${WORKS_BOUNDARY_ID}`} className={cn("h-full", className)}>
+    <div className={cn("h-full", className)}>
       <div className="group flex h-full flex-col overflow-hidden rounded-lg border border-default bg-surface shadow-md transition-shadow hover:shadow-lg">
-        <DraggableCard.Handle className="flex items-center gap-3 border-b border-default bg-layout-bg px-3 py-2">
-          <TrafficLights />
+        <div className="flex items-center gap-3 border-b border-default bg-layout-bg px-3 py-2">
+          <TrafficLights onExpand={onExpand} expandLabel={expandLabel} />
           <span className="min-w-0 flex-1 truncate text-center text-sm font-bold text-text-secondary">
             {title}
           </span>
           <span className="w-[54px] shrink-0 text-right text-xs text-text-muted">{meta}</span>
-        </DraggableCard.Handle>
+        </div>
         {children}
       </div>
-    </DraggableCard>
+    </div>
   );
 }
 
@@ -66,7 +69,13 @@ function WebCard({ work, className }: { work: WebWorkItem; className: string }) 
   const host = getDisplayHost(work.url);
 
   return (
-    <WorkWindow title={host} meta="WEB" className={className}>
+    <WorkWindow
+      title={host}
+      meta="WEB"
+      className={className}
+      onExpand={() => window.open(work.url, "_blank", "noopener,noreferrer")}
+      expandLabel={`${work.title} 사이트 방문 (새 탭)`}
+    >
       <a
         href={work.url}
         target="_blank"
@@ -115,7 +124,13 @@ function ImageCard({
   onSelect: () => void;
 }) {
   return (
-    <WorkWindow title={`${work.title}.png`} meta={work.year} className={className}>
+    <WorkWindow
+      title={`${work.title}.png`}
+      meta={work.year}
+      className={className}
+      onExpand={onSelect}
+      expandLabel={`${work.title} 크게 보기`}
+    >
       <button
         type="button"
         onClick={onSelect}

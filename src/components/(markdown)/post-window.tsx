@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { TrafficLights } from "@/components/ui/window-chrome";
+import { TrafficLights } from "@/components/ui/traffic-lights";
 import { cn } from "@/lib/utils";
 
 /** Static macOS-style window, the same chrome as the works and about cards. */
