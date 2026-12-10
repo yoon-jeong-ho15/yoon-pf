@@ -4,7 +4,7 @@ import TopButton from "@/components/top-button";
 import CopyLinkButton from "@/components/(markdown)/copy-link-button";
 import BackTrafficLights from "@/components/(markdown)/back-traffic-lights";
 import PostHeader from "@/components/(markdown)/post-header";
-import PostWindow from "@/components/(markdown)/post-window";
+import { MacWindow } from "@/components/ui/mac-window";
 import { flagClassName } from "@/components/ui/window-chrome";
 import { getPostInfo } from "@/lib/post-info";
 
@@ -30,7 +30,7 @@ export default function PostContent({
     <>
       <PostHeader path={`./blogs/${slug.join("/")}.md`} date={frontmatter.date} />
 
-      <PostWindow
+      <MacWindow
         title={`${slug[slug.length - 1]}.md`}
         meta={frontmatter.date}
         lights={<BackTrafficLights />}
@@ -57,7 +57,7 @@ export default function PostContent({
           </span>
           <CopyLinkButton />
         </div>
-      </PostWindow>
+      </MacWindow>
 
       {related.length > 0 && (
         <section className="flex flex-col gap-2 text-sm">

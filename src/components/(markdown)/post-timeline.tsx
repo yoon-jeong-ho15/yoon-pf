@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
-import PostWindow from "@/components/(markdown)/post-window";
+import { MacWindow } from "@/components/ui/mac-window";
 import { TerminalPrompt } from "@/components/ui/terminal";
 import { flagClassName } from "@/components/ui/window-chrome";
 
@@ -63,7 +63,7 @@ export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) 
         </nav>
       </header>
 
-      <PostWindow title={active ? `blogs/${active}` : "blogs"} meta={`${visible.length} posts`}>
+      <MacWindow title={active ? `blogs/${active}` : "blogs"} meta={`${visible.length} posts`}>
         {visible.length === 0 && (
           <p className="p-5 text-sm text-text-muted">아직 올린 글이 없어요.</p>
         )}
@@ -119,7 +119,7 @@ export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) 
             </li>
           ))}
         </ol>
-      </PostWindow>
+      </MacWindow>
     </>
   );
 }
