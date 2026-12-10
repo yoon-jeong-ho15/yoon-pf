@@ -6,7 +6,7 @@ import { ModalDialog } from "@/components/ui/modal";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { isWebWork, type WebWorkItem, type WorkItem } from "@/data/works";
 import { getDisplayHost } from "@/lib/url";
-import { TrafficLights } from "@/components/ui/traffic-lights";
+import { MacWindow, MacWindowTitleBar } from "@/components/ui/mac-window";
 import { runViewTransition } from "@/lib/view-transition";
 import { cn } from "@/lib/utils";
 
@@ -53,18 +53,16 @@ function WorkWindow({
   children: React.ReactNode;
 }) {
   return (
-    <div ref={windowRef} className={cn("h-full", className)}>
-      <div className="group flex h-full flex-col overflow-hidden rounded-lg border border-default bg-surface shadow-md transition-shadow hover:shadow-lg">
-        <div className="flex items-center gap-3 border-b border-default bg-layout-bg px-3 py-2">
-          <TrafficLights onExpand={onExpand} expandLabel={expandLabel} />
-          <span className="min-w-0 flex-1 truncate text-center text-sm font-bold text-text-secondary">
-            {title}
-          </span>
-          <span className="w-[54px] shrink-0 text-right text-xs text-text-muted">{meta}</span>
-        </div>
-        {children}
-      </div>
-    </div>
+    <MacWindow
+      windowRef={windowRef}
+      title={title}
+      meta={meta}
+      onExpand={onExpand}
+      expandLabel={expandLabel}
+      className={cn("group h-full transition-shadow hover:shadow-lg", className)}
+    >
+      {children}
+    </MacWindow>
   );
 }
 
@@ -185,16 +183,14 @@ function WorkDetailModal({ work, onClose }: { work: WorkItem | null; onClose: ()
     >
       {work && (
         <>
-          <div className="flex w-full items-center gap-3 border-b border-default bg-layout-bg px-3 py-2">
-            <TrafficLights onClose={onClose} closeLabel="닫기" />
-            <h2
-              id={titleId}
-              className="min-w-0 flex-1 truncate text-center text-sm font-bold text-text-secondary"
-            >
-              {work.title}.png
-            </h2>
-            <span className="w-[54px] shrink-0 text-right text-xs text-text-muted">{work.year}</span>
-          </div>
+          <MacWindowTitleBar
+            title={`${work.title}.png`}
+            titleAs="h2"
+            titleId={titleId}
+            meta={work.year}
+            onClose={onClose}
+            closeLabel="닫기"
+          />
 
           {/* Clicking the backdrop around the enlarged image closes the modal. */}
           <div

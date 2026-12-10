@@ -1,29 +1,37 @@
 "use client";
 
-import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { MinusIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import type { ComponentType, SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
-interface TrafficLightsProps {
-  /** Runs when the red button is pressed. Pressing it does nothing when omitted. */
+export type TrafficLightSize = "sm" | "md";
+
+export interface TrafficLightsProps {
+  /** Red button. Without a handler the light is decorative: not focusable, no hover icon. */
   onClose?: () => void;
-  /** Runs when the green button is pressed. Pressing it does nothing when omitted. */
+  /** Yellow button. Without a handler the light is decorative. */
+  onMinimize?: () => void;
+  /** Green button. Without a handler the light is decorative. */
   onExpand?: () => void;
   closeLabel?: string;
+  minimizeLabel?: string;
   expandLabel?: string;
   /** Icon shown on the red button while hovered or focused. */
   closeIcon?: IconComponent;
-  size?: "sm" | "md";
+  minimizeIcon?: IconComponent;
+  expandIcon?: IconComponent;
+  size?: TrafficLightSize;
 }
 
 const SIZE_CLASS = { sm: "size-3", md: "size-3.5" } as const;
+const LIGHT_CLASS = "flex shrink-0 items-center justify-center rounded-full border border-black/10";
 
 /** Stops a press from reaching a drag handle or double-click handler around the lights. */
 const stopPropagation = (event: { stopPropagation: () => void }) => event.stopPropagation();
 
-function LightButton({
+function Light({
   color,
   label,
   onPress,
@@ -34,8 +42,18 @@ function LightButton({
   label: string;
   onPress?: () => void;
   icon: IconComponent;
-  size: "sm" | "md";
+  size: TrafficLightSize;
 }) {
+  if (!onPress) {
+    return (
+      <span
+        aria-hidden="true"
+        style={{ backgroundColor: color }}
+        className={cn(LIGHT_CLASS, SIZE_CLASS[size])}
+      />
+    );
+  }
+
   return (
     <button
       type="button"
@@ -46,7 +64,8 @@ function LightButton({
       onDoubleClick={stopPropagation}
       style={{ backgroundColor: color }}
       className={cn(
-        "group/light flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+        LIGHT_CLASS,
+        "group/light cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
         SIZE_CLASS[size],
       )}
     >
@@ -60,32 +79,26 @@ function LightButton({
 }
 
 /**
- * Red / yellow / green macOS window controls. Red and green are real buttons so every window
- * can react to them; the yellow one is decorative.
+ * Red / yellow / green macOS window controls. Each light becomes a real button only when it
+ * gets a handler, so a window shows exactly the controls it supports.
  */
 export function TrafficLights({
   onClose,
+  onMinimize,
   onExpand,
   closeLabel = "닫기",
+  minimizeLabel = "최소화",
   expandLabel = "확대",
   closeIcon = XMarkIcon,
+  minimizeIcon = MinusIcon,
+  expandIcon = PlusIcon,
   size = "sm",
 }: TrafficLightsProps) {
   return (
     <div className="flex shrink-0 gap-1.5">
-      <LightButton
-        color="#ff5f56"
-        label={closeLabel}
-        onPress={onClose}
-        icon={closeIcon}
-        size={size}
-      />
-      <span
-        aria-hidden="true"
-        style={{ backgroundColor: "#ffbd2e" }}
-        className={cn("rounded-full border border-black/10", SIZE_CLASS[size])}
-      />
-      <LightButton color="#27c93f" label={expandLabel} onPress={onExpand} icon={PlusIcon} size={size} />
+      <Light color="#ff5f56" label={closeLabel} onPress={onClose} icon={closeIcon} size={size} />
+      <Light color="#ffbd2e" label={minimizeLabel} onPress={onMinimize} icon={minimizeIcon} size={size} />
+      <Light color="#27c93f" label={expandLabel} onPress={onExpand} icon={expandIcon} size={size} />
     </div>
   );
 }
