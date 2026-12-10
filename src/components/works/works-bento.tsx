@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type Ref } from "react";
+import { useId, useRef, useState } from "react";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import { ModalDialog } from "@/components/ui/modal";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
@@ -31,40 +31,9 @@ function getSpanClass(index: number, total: number) {
 }
 
 
-/**
- * A macOS-style window that fills one bento cell. Its green button opens the work, the same as
- * clicking the card body.
- */
-function WorkWindow({
-  title,
-  meta,
-  className,
-  onExpand,
-  expandLabel,
-  windowRef,
-  children,
-}: {
-  windowRef?: Ref<HTMLDivElement>;
-  title: string;
-  meta?: string;
-  className: string;
-  onExpand: () => void;
-  expandLabel: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <MacWindow
-      windowRef={windowRef}
-      title={title}
-      meta={meta}
-      onExpand={onExpand}
-      expandLabel={expandLabel}
-      className={cn("group h-full transition-shadow hover:shadow-lg", className)}
-    >
-      {children}
-    </MacWindow>
-  );
-}
+/** Each card is a macOS window filling its bento cell; its green button opens the work. */
+const cardClassName = (spanClass: string) =>
+  cn("group h-full transition-shadow hover:shadow-lg", spanClass);
 
 const bodyFocusClassName =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground";
@@ -73,10 +42,10 @@ function WebCard({ work, className }: { work: WebWorkItem; className: string }) 
   const host = getDisplayHost(work.url);
 
   return (
-    <WorkWindow
+    <MacWindow
       title={host}
       meta="WEB"
-      className={className}
+      className={cardClassName(className)}
       onExpand={() => window.open(work.url, "_blank", "noopener,noreferrer")}
       expandLabel={`${work.title} 사이트 방문 (새 탭)`}
     >
@@ -114,7 +83,7 @@ function WebCard({ work, className }: { work: WebWorkItem; className: string }) 
           </span>
         </div>
       </a>
-    </WorkWindow>
+    </MacWindow>
   );
 }
 
@@ -133,11 +102,11 @@ function ImageCard({
   };
 
   return (
-    <WorkWindow
+    <MacWindow
       windowRef={windowRef}
       title={`${work.title}.png`}
       meta={work.year}
-      className={className}
+      className={cardClassName(className)}
       onExpand={select}
       expandLabel={`${work.title} 자세히 보기`}
     >
@@ -164,7 +133,7 @@ function ImageCard({
           <span>click to preview</span>
         </div>
       </button>
-    </WorkWindow>
+    </MacWindow>
   );
 }
 

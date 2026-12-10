@@ -12,6 +12,11 @@ export type CategoryFrontmatter = MarkdownFrontmatter;
 export type PostFrontmatter = MarkdownFrontmatter & {
   date: string;
   order?: string | number;
+  /** Optional review extras shown in the byline: "director · platform · year ★ rating". */
+  director?: string;
+  platform?: string;
+  year?: string | number;
+  rating?: string | number;
 };
 
 export type PostMeta = {
