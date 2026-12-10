@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTypewriter } from "@/hooks/useTypewriter";
 import { cn } from "@/lib/utils";
 
-const TYPING_INTERVAL_MS = 70;
+export const TYPING_INTERVAL_MS = 70;
 export const PROMPT = "yoon@pf:~$";
 
 /**
