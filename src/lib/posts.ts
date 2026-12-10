@@ -3,6 +3,7 @@ import Path from "path";
 import matter from "gray-matter";
 import type { ContentSection, PostMeta } from "@/types";
 import { collectPosts } from "@/lib/tree";
+import { isSameSlug } from "@/lib/post-links";
 import {
   CONTENT_ROOT_PATH,
   getCategoryTree,
@@ -78,10 +79,7 @@ export async function getPostBySlug(
   slug: string[],
   rootPath?: string,
 ): Promise<{ meta: PostMeta; body: string } | null> {
-  const targetSlug = slug.join("/");
-  const meta = (await getPosts(section, rootPath)).find(
-    (post) => post.slug.join("/") === targetSlug,
-  );
+  const meta = (await getPosts(section, rootPath)).find((post) => isSameSlug(post.slug, slug));
 
   if (!meta) return null;
 

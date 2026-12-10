@@ -62,3 +62,27 @@ export function TerminalPrompt({ command, result }: { command: string; result: R
     </div>
   );
 }
+
+/**
+ * Page header in the terminal style: a typed `command` with its `result`, and optional
+ * controls below such as `--flag` filters. `title` becomes a visually hidden h1.
+ */
+export function TerminalHeader({
+  title,
+  command,
+  result,
+  children,
+}: {
+  title?: string;
+  command: string;
+  result: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="flex flex-col gap-4 border-b border-default pb-5">
+      {title && <h1 className="sr-only">{title}</h1>}
+      <TerminalPrompt command={command} result={result} />
+      {children}
+    </header>
+  );
+}

@@ -3,12 +3,12 @@ import type { PostMeta } from "@/types";
 import TopButton from "@/components/top-button";
 import CopyLinkButton from "@/components/(markdown)/copy-link-button";
 import BackTrafficLights from "@/components/(markdown)/back-traffic-lights";
-import PostHeader from "@/components/(markdown)/post-header";
+import { PostByline, PostTags } from "@/components/(markdown)/post-meta";
+import { FlagLink } from "@/components/ui/flag";
 import { MacWindow } from "@/components/ui/mac-window";
-import { flagClassName } from "@/components/ui/window-chrome";
+import { TerminalHeader } from "@/components/ui/terminal";
 import { getPostInfo } from "@/lib/post-info";
-
-type PostLink = { href: string; title: string };
+import { postFilePath, type PostLink } from "@/lib/post-links";
 
 export default function PostContent({
   post,
@@ -28,7 +28,7 @@ export default function PostContent({
 
   return (
     <>
-      <PostHeader path={`./blogs/${slug.join("/")}.md`} date={frontmatter.date} />
+      <TerminalHeader command={`cat ${postFilePath(slug)}`} result={frontmatter.date} />
 
       <MacWindow
         title={`${slug[slug.length - 1]}.md`}
@@ -38,12 +38,7 @@ export default function PostContent({
         <div className="flex flex-col gap-6 p-5 md:p-8">
           <div className="flex flex-col gap-2">
             <h1 className="text-2xl font-bold md:text-3xl">{frontmatter.title}</h1>
-            {(byline || rating) && (
-              <p className="text-sm text-text-muted">
-                {byline}
-                {rating && <span className="ml-2 text-text-secondary">{rating}</span>}
-              </p>
-            )}
+            <PostByline byline={byline} rating={rating} className="text-sm" />
           </div>
           <article
             className="prose dark:prose-invert max-w-none text-[0.95rem] prose-p:leading-8"
@@ -51,10 +46,7 @@ export default function PostContent({
           />
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-muted px-5 py-2.5 text-xs text-text-muted md:px-8">
-          <span className="flex flex-wrap gap-x-3 gap-y-1">
-            <span className="uppercase">{slug[0]}</span>
-            {frontmatter.tags?.map((tag) => <span key={tag}>#{tag}</span>)}
-          </span>
+          <PostTags category={slug[0]} tags={frontmatter.tags} />
           <CopyLinkButton />
         </div>
       </MacWindow>
@@ -79,21 +71,19 @@ export default function PostContent({
       )}
 
       <nav aria-label="이전/다음 글" className="flex flex-wrap justify-between gap-2">
-        <Link href="/blogs" className={flagClassName(false)}>
-          cd ..
-        </Link>
+        <FlagLink href="/blogs">cd ..</FlagLink>
         <span className="flex flex-wrap gap-2">
           {newer && (
-            <Link href={newer.href} className={flagClassName(false)}>
+            <FlagLink href={newer.href}>
               --prev
               <span className="ml-2 max-w-48 truncate text-xs text-text-muted">{newer.title}</span>
-            </Link>
+            </FlagLink>
           )}
           {older && (
-            <Link href={older.href} className={flagClassName(false)}>
+            <FlagLink href={older.href}>
               --next
               <span className="ml-2 max-w-48 truncate text-xs text-text-muted">{older.title}</span>
-            </Link>
+            </FlagLink>
           )}
         </span>
       </nav>

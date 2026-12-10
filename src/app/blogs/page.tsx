@@ -1,6 +1,7 @@
 import PostTimeline, { type TimelineEntry } from "@/components/(markdown)/post-timeline";
 import { getPostExcerpt } from "@/lib/excerpt";
 import { getPostInfo } from "@/lib/post-info";
+import { postHref } from "@/lib/post-links";
 import { compareByNewest, getPostEntries } from "@/lib/posts";
 
 export const metadata = {
@@ -15,7 +16,7 @@ export default async function Page() {
     const { frontmatter, slug } = meta;
     const { paragraphs, isComplete } = getPostExcerpt(body);
     return {
-      href: `/blogs/${slug.join("/")}`,
+      href: postHref(slug),
       category: slug[0],
       file: slug[slug.length - 1],
       title: frontmatter.title,
