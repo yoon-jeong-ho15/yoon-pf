@@ -19,7 +19,7 @@ type Story = StoryObj<typeof MacWindow>;
 
 const body = (text: string) => <p className="p-4 text-sm">{text}</p>;
 
-/** No drag and no handlers: every light is decoration. */
+/** No drag and no handlers: every light shows its hover icon but does nothing. */
 export const Static: Story = {
   args: {
     title: "readme.md",
