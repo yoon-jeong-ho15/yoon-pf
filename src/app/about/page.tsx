@@ -2,7 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import Image from "next/image";
 import { EnvelopeIcon } from "@heroicons/react/24/outline";
 import { d2Coding } from "@/app/fonts";
-import { MacosCard } from "@/components/about/macos-card";
+import { MacWindow } from "@/components/ui/mac-window";
 import { GithubIcon, InstagramIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -95,7 +95,7 @@ function ContactCard({ label, Icon, href, text, external }: Contact) {
 }
 
 export default function Page() {
-  const cardBoundary = `#${PAGE_ID}`;
+  const dragOptions = { randomizePosition: true, containerSelector: `#${PAGE_ID}` };
 
   return (
     <div
@@ -105,29 +105,31 @@ export default function Page() {
         "flex flex-col lg:grid lg:grid-cols-3 gap-4 px-8 items-start mb-16 min-h-screen",
       )}
     >
-      <MacosCard title="윤정호 yoon jeong ho" randomizePosition containerSelector={cardBoundary} className="max-w-xs">
-        <div className="flex p-1 bg-surface">
-          <Image src="/s.jpg" alt="portrait" width={304} height={304} className="w-full h-auto rounded-sm object-cover" />
+      <MacWindow title="윤정호 yoon jeong ho" size="md" titleAs="h1" draggable={dragOptions} className="w-full max-w-xs">
+        <div className="flex flex-col p-4">
+          <div className="flex p-1 bg-surface">
+            <Image src="/s.jpg" alt="portrait" width={304} height={304} className="w-full h-auto rounded-sm object-cover" />
+          </div>
+          <div>born 1994</div>
+          <div>loc : Seoul</div>
         </div>
-        <div>born 1994</div>
-        <div>loc : Seoul</div>
-      </MacosCard>
+      </MacWindow>
 
-      <MacosCard title="education" randomizePosition containerSelector={cardBoundary}>
-        <div className="flex flex-col gap-3 text-sm">
+      <MacWindow title="education" size="md" titleAs="h1" draggable={dragOptions} className="w-full max-w-xl">
+        <div className="flex flex-col gap-3 p-4 text-sm">
           {EDUCATION.map((education) => (
             <EducationCard key={education.school} {...education} />
           ))}
         </div>
-      </MacosCard>
+      </MacWindow>
 
-      <MacosCard title="contact" randomizePosition containerSelector={cardBoundary}>
-        <div className="flex flex-col gap-3 text-sm">
+      <MacWindow title="contact" size="md" titleAs="h1" draggable={dragOptions} className="w-full max-w-xl">
+        <div className="flex flex-col gap-3 p-4 text-sm">
           {CONTACTS.map((contact) => (
             <ContactCard key={contact.label} {...contact} />
           ))}
         </div>
-      </MacosCard>
+      </MacWindow>
     </div>
   );
 }
