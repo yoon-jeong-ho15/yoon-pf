@@ -31,12 +31,3 @@ export type CategoryTree = {
   posts: PostMeta[];
   description?: string;
 };
-
-export type LinkMetadata = {
-  url: string;
-  title?: string;
-  description?: string;
-  image?: string;
-  icon?: string;
-  fetchedAt?: number;
-};
