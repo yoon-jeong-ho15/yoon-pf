@@ -24,7 +24,7 @@ async function renderIntro() {
 
 async function advanceTicks(ticks: number) {
   await flushRender(async () => {
-    await vi.advanceTimersByTimeAsync(ticks * 90);
+    await vi.advanceTimersByTimeAsync(ticks * 70);
   });
 }
 
@@ -44,7 +44,7 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-test("types code points at 90ms intervals, transitions lines cleanly, and keeps cursor on the final line", async () => {
+test("types code points at 70ms intervals, transitions lines cleanly, and keeps cursor on the final line", async () => {
   await renderIntro();
 
   // Initial state: single empty active line with cursor.

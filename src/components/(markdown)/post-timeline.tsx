@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { MacWindow } from "@/components/ui/mac-window";
-import { TerminalPrompt } from "@/components/ui/terminal";
-import { flagClassName } from "@/components/ui/window-chrome";
+import { PostByline, PostTags } from "@/components/(markdown)/post-meta";
+import { FlagButton } from "@/components/ui/flag";
+import { TerminalHeader } from "@/components/ui/terminal";
 
 export type TimelineEntry = {
   href: string;
@@ -36,32 +37,24 @@ export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) 
 
   return (
     <>
-      <header className="flex flex-col gap-4 border-b border-default pb-5">
-        <h1 className="sr-only">Blogs</h1>
-        <TerminalPrompt
-          command={active ? `ls ./blogs/${active}` : "ls ./blogs"}
-          result={`${visible.length} posts`}
-        />
+      <TerminalHeader
+        title="Blogs"
+        command={active ? `ls ./blogs/${active}` : "ls ./blogs"}
+        result={`${visible.length} posts`}
+      >
         <nav aria-label="글 분류" className="flex flex-wrap gap-2">
-          {flags.map((flag) => {
-            const isActive = flag.key === active;
-            return (
-              <button
-                key={flag.label}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setActive(flag.key)}
-                className={flagClassName(isActive)}
-              >
-                {flag.label}
-                <span className={isActive ? "ml-2 text-xs opacity-70" : "ml-2 text-xs text-text-muted"}>
-                  {flag.count}
-                </span>
-              </button>
-            );
-          })}
+          {flags.map((flag) => (
+            <FlagButton
+              key={flag.label}
+              isActive={flag.key === active}
+              count={flag.count}
+              onClick={() => setActive(flag.key)}
+            >
+              {flag.label}
+            </FlagButton>
+          ))}
         </nav>
-      </header>
+      </TerminalHeader>
 
       <MacWindow title={active ? `blogs/${active}` : "blogs"} meta={`${visible.length} posts`}>
         {visible.length === 0 && (
@@ -81,12 +74,7 @@ export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) 
                       {entry.title}
                     </Link>
                   </h2>
-                  {(entry.byline || entry.rating) && (
-                    <span className="text-xs text-text-muted">
-                      {entry.byline}
-                      {entry.rating && <span className="ml-2 text-text-secondary">{entry.rating}</span>}
-                    </span>
-                  )}
+                  <PostByline as="span" byline={entry.byline} rating={entry.rating} className="text-xs" />
                 </div>
                 <div className="flex flex-col gap-2 text-sm leading-relaxed text-text-secondary">
                   {entry.paragraphs.map((paragraph, i) => (
@@ -101,12 +89,7 @@ export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) 
                   ))}
                 </div>
                 <div className="flex items-center justify-between gap-3 text-xs text-text-muted">
-                  <span className="flex flex-wrap gap-x-3 gap-y-1">
-                    <span className="uppercase">{entry.category}</span>
-                    {entry.tags.map((tag) => (
-                      <span key={tag}>#{tag}</span>
-                    ))}
-                  </span>
+                  <PostTags category={entry.category} tags={entry.tags} />
                   <Link href={entry.href} className="group flex shrink-0 items-center gap-1 text-badge-text">
                     {entry.isComplete ? "open" : "read more"}
                     <ArrowRightIcon

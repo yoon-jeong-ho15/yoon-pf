@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronUpIcon } from "@heroicons/react/24/outline";
 import { Button } from "./ui/button";
 
 export default function TopButton() {
@@ -16,20 +17,7 @@ export default function TopButton() {
         className="w-8 h-8 md:w-12 md:h-12 shadow-lg hover:scale-110"
         aria-label="맨 위로 올라가기"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth={2}
-          stroke="currentColor"
-          className="w-5 h-5"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M4.5 15.75l7.5-7.5 7.5 7.5"
-          />
-        </svg>
+        <ChevronUpIcon aria-hidden="true" strokeWidth={2} className="w-5 h-5" />
       </Button>
     </div>
   );

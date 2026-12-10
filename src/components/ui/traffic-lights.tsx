@@ -9,11 +9,11 @@ type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 export type TrafficLightSize = "sm" | "md";
 
 export interface TrafficLightsProps {
-  /** Red button. Without a handler the light is decorative: not focusable, no hover icon. */
+  /** Red button. Without a handler it still shows its hover icon and pointer, but does nothing. */
   onClose?: () => void;
-  /** Yellow button. Without a handler the light is decorative. */
+  /** Yellow button. Without a handler a press does nothing. */
   onMinimize?: () => void;
-  /** Green button. Without a handler the light is decorative. */
+  /** Green button. Without a handler a press does nothing. */
   onExpand?: () => void;
   closeLabel?: string;
   minimizeLabel?: string;
@@ -44,21 +44,15 @@ function Light({
   icon: IconComponent;
   size: TrafficLightSize;
 }) {
-  if (!onPress) {
-    return (
-      <span
-        aria-hidden="true"
-        style={{ backgroundColor: color }}
-        className={cn(LIGHT_CLASS, SIZE_CLASS[size])}
-      />
-    );
-  }
-
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
+      // A light without a handler still reacts to the pointer but does nothing, so keep it
+      // out of the tab order and away from screen readers.
+      aria-label={onPress ? label : undefined}
+      aria-hidden={onPress ? undefined : true}
+      tabIndex={onPress ? undefined : -1}
+      title={onPress ? label : undefined}
       onClick={onPress}
       onPointerDown={stopPropagation}
       onDoubleClick={stopPropagation}
@@ -79,8 +73,8 @@ function Light({
 }
 
 /**
- * Red / yellow / green macOS window controls. Each light becomes a real button only when it
- * gets a handler, so a window shows exactly the controls it supports.
+ * Red / yellow / green macOS window controls. Every light looks and feels pressable (hover icon,
+ * pointer cursor); only the ones given a handler actually do something.
  */
 export function TrafficLights({
   onClose,

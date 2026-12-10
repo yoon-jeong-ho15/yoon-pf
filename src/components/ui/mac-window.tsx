@@ -74,7 +74,7 @@ const FRAME_CLASS = "flex flex-col overflow-hidden rounded-lg border border-defa
 /**
  * A macOS-style window. Each use decides whether it can be dragged (`draggable`) and which
  * traffic lights do something (`onClose`, `onMinimize`, `onExpand`); lights without a handler
- * are drawn as decoration.
+ * still look pressable but do nothing.
  */
 export function MacWindow({
   children,

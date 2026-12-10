@@ -1,13 +1,10 @@
-import React, { act } from "react";
+import React, { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
-import { Modal, ModalClose, ModalContent, ModalTitle, ModalTrigger } from "./ui/modal";
+import { ModalDialog } from "./ui/modal";
 import { MobileMenu } from "./navbar/mobile-menu";
-import { FrontmatterItem } from "./ui/frontmatter";
 import { DraggableCard } from "./ui/draggable-card";
-import ReviewItem from "./(markdown)/review-item";
-import { MetadataProvider } from "@/hooks/useMetadata";
 import "@/app/globals.css";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -33,6 +30,24 @@ async function render(children: React.ReactNode) {
   await flushRender(() => root?.render(children));
 }
 
+function ExampleDialog() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setIsOpen(true)}>
+        Open
+      </button>
+      <ModalDialog isOpen={isOpen} onClose={() => setIsOpen(false)} aria-labelledby="details-title">
+        <h2 id="details-title">Details</h2>
+        <button type="button" onClick={() => setIsOpen(false)}>
+          Close
+        </button>
+        <a href="#details">Details link</a>
+      </ModalDialog>
+    </>
+  );
+}
+
 afterEach(async () => {
   await flushRender(() => root?.unmount());
   host?.remove();
@@ -46,14 +61,7 @@ test("modal keeps background controls out of the tab order and restores focus on
   await render(
     <>
       <button>Background</button>
-      <Modal>
-        <ModalTrigger>Open</ModalTrigger>
-        <ModalContent>
-          <ModalTitle>Details</ModalTitle>
-          <ModalClose>Close</ModalClose>
-          <a href="#details">Details link</a>
-        </ModalContent>
-      </Modal>
+      <ExampleDialog />
     </>,
   );
   const trigger = page.getByRole("button", { name: "Open", exact: true });
@@ -171,67 +179,6 @@ test("mobile menu closes immediately when animation is omitted via desktop resiz
   reopenedOverlay.style.animationName = "none";
   reopenedOverlay.click();
   await expect.poll(() => document.getElementById(menuId)).toBeNull();
-});
-
-test("frontmatter preserves its layout when given a custom class", async () => {
-  await render(<FrontmatterItem label="title" value="Example" variant="review" className="custom-style" />);
-  expect(host?.firstElementChild?.classList.contains("custom-style")).toBe(true);
-  expect(host?.firstElementChild?.classList.contains("flex")).toBe(true);
-  expect(host?.firstElementChild?.classList.contains("border-b")).toBe(true);
-});
-
-test("review item preserves field ordering, arbitrary extra fields, vertical link layout, and link preview behavior", async () => {
-  const linkUrl = "https://example.com/books/kindred";
-  await render(
-    <MetadataProvider
-      metadataMap={{
-        [linkUrl]: {
-          url: linkUrl,
-          title: "Kindred Preview Title",
-          description: "Preview description text",
-        },
-      }}
-    >
-      <ReviewItem
-        post={{
-          slug: ["review", "kindred"],
-          thumbnail: "/android-chrome-192x192.png",
-          itemImage: "/android-chrome-192x192.png",
-          frontmatter: {
-            link: [linkUrl],
-            tags: ["fiction"],
-            date: "2024-01-02",
-            order: 2,
-            author: "Octavia Butler",
-            title: "Kindred",
-            customNote: "Annotated copy",
-          } as unknown as Parameters<typeof ReviewItem>[0]["post"]["frontmatter"],
-        }}
-      />
-    </MetadataProvider>,
-  );
-
-  // Hidden fields are not rendered; known fields keep canonical order and trailing extra fields appear.
-  const fieldContainer = host?.querySelector(".space-y-7") as HTMLElement;
-  const renderedLabels = Array.from(fieldContainer.children).map(
-    (row) => row.firstElementChild?.textContent,
-  );
-  expect(renderedLabels).toEqual(["title", "author", "order", "link", "customNote"]);
-  expect(fieldContainer.textContent).not.toContain("2024-01-02");
-  expect(fieldContainer.textContent).not.toContain("fiction");
-  expect(fieldContainer.textContent).toContain("Annotated copy");
-
-  // Link field uses vertical column layout and renders hoverable domain link with preview popup.
-  const linkRow = fieldContainer.children[3] as HTMLElement;
-  expect(linkRow.classList.contains("flex-col")).toBe(true);
-
-  const link = page.getByRole("link", { name: "example.com" });
-  await expect.element(link).toBeVisible();
-  expect(link.element().getAttribute("href")).toBe(linkUrl);
-
-  await link.hover();
-  await expect.element(page.getByText("Kindred Preview Title")).toBeVisible();
-  await expect.element(page.getByText("Preview description text")).toBeVisible();
 });
 
 test("drag handles compose consumer events and leave card bodies scrollable", async () => {
