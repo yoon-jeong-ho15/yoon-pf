@@ -1,82 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useLayoutEffect, useRef, useId, useCallback } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-
-interface ModalContextType {
-  titleId: string;
-  isOpen: boolean;
-  open: () => void;
-  close: () => void;
-}
-
-const ModalContext = createContext<ModalContextType | null>(null);
-
-export function useModal() {
-  const context = useContext(ModalContext);
-  if (!context) {
-    throw new Error("useModal must be used within a Modal parent");
-  }
-  return context;
-}
-
-export function Modal({ children, defaultOpen = false }: { children: React.ReactNode; defaultOpen?: boolean }) {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
-  const titleId = useId();
-  const open = useCallback(() => setIsOpen(true), []);
-  const close = useCallback(() => setIsOpen(false), []);
-
-  return (
-    <ModalContext.Provider value={{ isOpen, open, close, titleId }}>
-      {children}
-    </ModalContext.Provider>
-  );
-}
-
-type ClickableChildProps = {
-  onClick?: React.MouseEventHandler;
-  className?: string;
-};
-
-interface ModalActionProps {
-  children: React.ReactNode;
-  asChild?: boolean;
-  className?: string;
-}
-
-/**
- * Runs `action` on click. With `asChild`, merges the handler and className into the single
- * child element instead of wrapping it in a button; the child's own onClick runs first and
- * can cancel the action with `preventDefault()`.
- */
-function ModalAction({
-  children,
-  asChild,
-  className,
-  action,
-}: ModalActionProps & { action: () => void }) {
-  if (asChild && React.isValidElement<ClickableChildProps>(children)) {
-    const childProps = children.props;
-    return React.cloneElement(children, {
-      onClick: (e: React.MouseEvent) => {
-        childProps.onClick?.(e);
-        if (!e.defaultPrevented) action();
-      },
-      className: cn(childProps.className, className),
-    });
-  }
-
-  return (
-    <button type="button" onClick={action} className={className}>
-      {children}
-    </button>
-  );
-}
-
-export function ModalTrigger(props: ModalActionProps) {
-  const { open } = useModal();
-  return <ModalAction {...props} action={open} />;
-}
 
 interface ModalDialogProps extends React.AriaAttributes {
   isOpen: boolean;
@@ -146,31 +71,4 @@ export function ModalDialog({
       </div>
     </dialog>
   );
-}
-
-export function ModalContent({ children, className }: { children: React.ReactNode; className?: string }) {
-  const { isOpen, close, titleId } = useModal();
-  return (
-    <ModalDialog isOpen={isOpen} onClose={close} aria-labelledby={titleId} className={className}>
-      {isOpen && children}
-    </ModalDialog>
-  );
-}
-
-export function ModalHeader({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("flex flex-col gap-1.5 mb-4", className)}>{children}</div>;
-}
-
-export function ModalTitle({ children, className }: { children: React.ReactNode; className?: string }) {
-  const { titleId } = useModal();
-  return <h2 id={titleId} className={cn("text-lg font-semibold tracking-tight text-foreground", className)}>{children}</h2>;
-}
-
-export function ModalDescription({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("text-sm text-text-muted mt-2", className)}>{children}</div>;
-}
-
-export function ModalClose(props: ModalActionProps) {
-  const { close } = useModal();
-  return <ModalAction {...props} action={close} />;
 }

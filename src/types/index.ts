@@ -7,12 +7,7 @@ type MarkdownFrontmatter = {
   tags?: string[];
 };
 
-export type CategoryFrontmatter = MarkdownFrontmatter & {
-  topic?: string[];
-  instructor?: string[];
-  chapter?: string;
-  provide?: string[];
-};
+export type CategoryFrontmatter = MarkdownFrontmatter;
 
 export type PostFrontmatter = MarkdownFrontmatter & {
   date: string;
@@ -22,9 +17,6 @@ export type PostFrontmatter = MarkdownFrontmatter & {
 export type PostMeta = {
   frontmatter: PostFrontmatter;
   slug: string[];
-  /** Resolved by resolvePostImage; always a usable URL (falls back to the default image). */
-  thumbnail: string;
-  itemImage: string;
 };
 
 export type CategoryTree = {

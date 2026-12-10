@@ -5,8 +5,6 @@ import { getAdjacentPosts, getRelatedPosts, postFilePath, postHref } from "./pos
 const post = (slug: string, date: string, tags?: string[]): PostMeta => ({
   slug: slug.split("/"),
   frontmatter: { title: slug, date, tags },
-  thumbnail: "",
-  itemImage: "",
 });
 
 // Newest first, as the post page passes them.
