@@ -12,7 +12,6 @@ import {
   normalizeFrontmatter,
   normalizePostFrontmatter,
 } from "@/lib/frontmatter";
-import { resolvePostImage } from "@/lib/image-resolver";
 
 export const CONTENT_ROOT_PATH = Path.join(process.cwd(), "md");
 
@@ -63,16 +62,9 @@ async function parsePostFile(
   const slug = toSlug(rootPath, fullPath);
   const fileName = slug[slug.length - 1];
 
-  const [thumbnail, itemImage] = await Promise.all([
-    resolvePostImage(fileName, "thumbnails"),
-    resolvePostImage(fileName, "item"),
-  ]);
-
   return {
     frontmatter: normalizePostFrontmatter(data, fileName),
     slug,
-    thumbnail,
-    itemImage,
   };
 }
 

@@ -3,13 +3,12 @@ import Path from "path";
 import matter from "gray-matter";
 import type { ContentSection, PostMeta } from "@/types";
 import { collectPosts } from "@/lib/tree";
+import { isSameSlug } from "@/lib/post-links";
 import {
   CONTENT_ROOT_PATH,
   getCategoryTree,
   isMissingPathError,
 } from "@/lib/markdown-tree";
-
-const REVIEW_CATEGORY = "review";
 
 /** Reads a post's markdown body (frontmatter stripped); null when the file does not exist. */
 async function readPostBody(
@@ -68,20 +67,12 @@ export function compareByNewest(a: PostMeta, b: PostMeta): number {
   return b.frontmatter.date.localeCompare(a.frontmatter.date);
 }
 
-/** Posts under the top-level `review` category render the ReviewItem summary. */
-export function isReviewPost(post: PostMeta): boolean {
-  return post.slug[0] === REVIEW_CATEGORY;
-}
-
 export async function getPostBySlug(
   section: ContentSection,
   slug: string[],
   rootPath?: string,
 ): Promise<{ meta: PostMeta; body: string } | null> {
-  const targetSlug = slug.join("/");
-  const meta = (await getPosts(section, rootPath)).find(
-    (post) => post.slug.join("/") === targetSlug,
-  );
+  const meta = (await getPosts(section, rootPath)).find((post) => isSameSlug(post.slug, slug));
 
   if (!meta) return null;
 

@@ -1,30 +1,36 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Modal, ModalClose, ModalContent, ModalTitle, ModalTrigger } from "./modal";
+import { ModalDialog } from "./modal";
+
+function ExampleDialog() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <button type="button">Background action</button>
+      <button type="button" onClick={() => setIsOpen(true)}>
+        Open dialog
+      </button>
+      <ModalDialog isOpen={isOpen} onClose={() => setIsOpen(false)} aria-labelledby="example-title">
+        <h2 id="example-title">Example dialog</h2>
+        <button type="button" onClick={() => setIsOpen(false)}>
+          Close dialog
+        </button>
+        <a href="#example">Dialog link</a>
+      </ModalDialog>
+    </>
+  );
+}
 
 const meta = {
   title: "UI/Modal",
-  component: Modal,
-} satisfies Meta<typeof Modal>;
+  component: ExampleDialog,
+} satisfies Meta<typeof ExampleDialog>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const FocusRestoration: Story = {
-  args: { children: null },
-  render: () => (
-    <>
-      <button type="button">Background action</button>
-      <Modal>
-        <ModalTrigger>Open dialog</ModalTrigger>
-        <ModalContent>
-          <ModalTitle>Example dialog</ModalTitle>
-          <ModalClose>Close dialog</ModalClose>
-          <a href="#example">Dialog link</a>
-        </ModalContent>
-      </Modal>
-    </>
-  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);

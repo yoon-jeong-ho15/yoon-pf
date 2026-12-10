@@ -9,13 +9,10 @@ export type PostInfo = {
 
 /** Pulls the optional review-style extras (director, year, rating) out of frontmatter. */
 export function getPostInfo(frontmatter: PostFrontmatter): PostInfo {
-  const extra = frontmatter as PostFrontmatter & Record<string, unknown>;
-  const byline = [extra.director, extra.platform, extra.year]
+  const { director, platform, year, rating: score } = frontmatter;
+  const byline = [director, platform, year]
     .filter((v) => typeof v === "string" || typeof v === "number")
     .join(" · ");
-  const rating =
-    typeof extra.rating === "number" || typeof extra.rating === "string"
-      ? `★ ${extra.rating}`
-      : "";
+  const rating = typeof score === "number" || typeof score === "string" ? `★ ${score}` : "";
   return { byline, rating };
 }
