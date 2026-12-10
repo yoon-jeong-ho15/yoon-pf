@@ -84,15 +84,19 @@ function ShiftingPeople() {
     return () => clearInterval(interval);
   }, []);
 
+  // Wrapped in one span: as direct children of the flex line, the spaces between glyphs
+  // would be dropped as whitespace-only flex items.
   return (
-    <GlyphLine
-      glyphs={people}
-      render={(glyph, index) => (
-        // Keyed by glyph so a new pose remounts and fades in.
-        <span key={`${index}-${glyph}`} className="animate-pose inline-block">
-          {glyph}
-        </span>
-      )}
-    />
+    <span>
+      <GlyphLine
+        glyphs={people}
+        render={(glyph, index) => (
+          // Keyed by glyph so a new pose remounts and fades in.
+          <span key={`${index}-${glyph}`} className="animate-pose inline-block">
+            {glyph}
+          </span>
+        )}
+      />
+    </span>
   );
 }
