@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useLayoutEffect, useRef } from "react";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { cn } from "@/lib/utils";
 
 interface ModalDialogProps extends React.AriaAttributes {
@@ -34,15 +35,10 @@ export function ModalDialog({
     const dialog = dialogRef.current;
     if (!isOpen || !dialog) return;
 
-    const originalOverflow = document.body.style.overflow;
     dialog.showModal();
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      dialog.close();
-      document.body.style.overflow = originalOverflow;
-    };
+    return () => dialog.close();
   }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
   return (
     <dialog

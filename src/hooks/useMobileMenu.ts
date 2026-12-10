@@ -7,6 +7,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
 /** `closing` keeps the overlay mounted while its exit animation plays. */
 type MobileMenuState = "closed" | "open" | "closing";
@@ -34,7 +35,7 @@ function isOverlayExitAnimation(
   return !event.animationName || event.animationName === EXIT_ANIMATION_NAME;
 }
 
-/** Locks body scroll and closes on Escape (returning focus to the trigger) while open. */
+/** Closes on Escape (returning focus to the trigger) while open. */
 function useOpenMenuEffects(
   isOpen: boolean,
   close: () => void,
@@ -42,9 +43,6 @@ function useOpenMenuEffects(
 ) {
   useEffect(() => {
     if (!isOpen) return;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -54,7 +52,6 @@ function useOpenMenuEffects(
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, close, triggerRef]);
@@ -125,6 +122,7 @@ export function useMobileMenu(
   }, []);
 
   useOpenMenuEffects(isOpen, close, triggerRef);
+  useBodyScrollLock(isOpen);
   useCloseOnDesktop(isOverlayRendered, unmount);
   useFinishClosingWithoutAnimationEnd(
     menuState === "closing",

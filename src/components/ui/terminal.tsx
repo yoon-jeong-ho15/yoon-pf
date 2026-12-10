@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 const TYPING_INTERVAL_MS = 70;
 export const PROMPT = "yoon@pf:~$";
@@ -14,7 +15,7 @@ export function TypedCommand({ text, onDone }: { text: string; onDone: () => voi
   const isComplete = charCount >= text.length;
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       setCharCount(text.length);
       return;
     }
