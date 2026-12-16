@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { MacWindow } from "@/components/ui/mac-window";
-import { PostByline, PostTags } from "@/components/(markdown)/post-meta";
+import { PostByline } from "@/components/(markdown)/post-meta";
 import { FlagButton } from "@/components/ui/flag";
 import { TerminalHeader } from "@/components/ui/terminal";
 
@@ -17,8 +17,6 @@ export type TimelineEntry = {
   tags: string[];
   byline: string;
   rating: string;
-  paragraphs: string[];
-  isComplete: boolean;
 };
 
 export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) {
@@ -76,22 +74,17 @@ export default function PostTimeline({ entries }: { entries: TimelineEntry[] }) 
                   </h2>
                   <PostByline as="span" byline={entry.byline} rating={entry.rating} className="text-xs" />
                 </div>
-                <div className="flex flex-col gap-2 text-sm leading-relaxed text-text-secondary">
-                  {entry.paragraphs.map((paragraph, i) => (
-                    <p key={i} className="whitespace-pre-line">
-                      {i === 0 && (
-                        <span aria-hidden="true" className="text-text-muted">
-                          &gt;{" "}
-                        </span>
-                      )}
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
+                {entry.tags.length > 0 && (
+                  <ul aria-label="태그" className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-text-secondary">
+                    {entry.tags.map((tag) => (
+                      <li key={tag}>#{tag}</li>
+                    ))}
+                  </ul>
+                )}
                 <div className="flex items-center justify-between gap-3 text-xs text-text-muted">
-                  <PostTags category={entry.category} tags={entry.tags} />
+                  <span className="uppercase">{entry.category}</span>
                   <Link href={entry.href} className="group flex shrink-0 items-center gap-1 text-badge-text">
-                    {entry.isComplete ? "open" : "read more"}
+                    open
                     <ArrowRightIcon
                       aria-hidden="true"
                       className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
